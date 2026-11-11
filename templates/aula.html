@@ -39,7 +39,7 @@ function enviar() {
 }
 function onYouTubeIframeAPIReady() {
   player = new YT.Player("player", {
-    videoId: "{{ it.video_id }}", playerVars: {rel: 0},
+    videoId: "{{ it.video_id }}", playerVars: {rel: 0, playsinline: 1},  // no iPhone, toca dentro da página
     events: {onStateChange: function (e) {
       if (e.data === YT.PlayerState.PLAYING) {
         if (!relogio) relogio = setInterval(function () {

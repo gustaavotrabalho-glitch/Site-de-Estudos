@@ -130,3 +130,26 @@ tr:last-child td { border-bottom:0; }
 .grafico .col em { font-style:normal; margin-top:3px; }
 summary { cursor:pointer; font-weight:600; }
 details[open] summary { margin-bottom:.6rem; }
+
+/* celular: abas numa linha só que rola de lado, espaços e letras menores */
+@media (max-width:640px) {
+  header { gap:.3rem; padding:.7rem .8rem 0; }
+  .marca { font-size:1.25rem; padding-bottom:.1rem; }
+  .marca .boneco { width:36px; height:auto; }
+  nav { margin-left:0; width:100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+        padding:4px 4px 6px 0; margin-bottom:-6px; }
+  nav::-webkit-scrollbar { display:none; }
+  .aba { flex:none; white-space:nowrap; padding:.45rem .7rem .4rem; font-size:.9rem; }
+  main { padding:1.1rem .8rem 2.5rem; }
+  h1 { font-size:1.45rem; }
+  .cartao { padding:.9rem; box-shadow:4px 4px 0 var(--sombra); }
+  .faixa .boneco { width:76px; height:auto; }
+  .video { border-radius:12px; box-shadow:4px 4px 0 var(--sombra); }
+  .linha-barra { grid-template-columns:1fr; gap:.2rem; padding:.5rem 0; }
+  .acoes button, .acoes .botao { padding:.6rem .9rem; }
+  .grafico { gap:2px; height:150px; }
+  .grafico .col { font-size:.55rem; }
+  .grafico .col i { border-width:1.5px; box-shadow:none; }
+  th, td { padding:.45rem .5rem; font-size:.88rem; }
+  .formulario input[type=number] { max-width:100%; }
+}
