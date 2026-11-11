@@ -29,6 +29,18 @@
   </form>
 </details>
 
+<details class="cartao">
+  <summary>Backup: exportar ou importar em arquivo</summary>
+  <p class="fraco">O arquivo leva a lista de vídeos, o que já foi concluído, o tempo assistido e as anotações. Serve de backup e para levar tudo de um computador para outro. Simulados e revisões não entram.</p>
+  <div class="acoes">
+    {% if cursos %}<a class="botao" href="{{ url_for('cursos_exportar') }}">Exportar arquivo</a>{% endif %}
+    <form method="post" action="{{ url_for('cursos_importar_json') }}" enctype="multipart/form-data" class="em-linha">
+      <input type="file" name="arquivo" accept=".json,application/json" required>
+      <button>Importar arquivo</button>
+    </form>
+  </div>
+</details>
+
 {% for c in cursos %}
 <details class="cartao">
   <summary><b>{{ c.nome }}</b> <span class="fraco">{{ c.feitos or 0 }}/{{ c.total }} concluídos</span></summary>

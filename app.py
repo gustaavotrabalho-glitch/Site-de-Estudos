@@ -1,18 +1,25 @@
 """Site de estudos pessoal: cronograma por carga diária, player do YouTube,
 simulados, revisão espaçada e histórico. Rode com:  python app.py
 """
+import hmac
 import json
 import os
 import random
 import re
 import sqlite3
+import time
 from datetime import date, timedelta
 
-from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
-                   request, url_for)
+from flask import (Flask, Response, abort, flash, g, jsonify, redirect,
+                   render_template, request, session, url_for)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, "estudos.db")
+# No Render, DATA_DIR aponta para o disco persistente (ex.: /var/data).
+DB = os.path.join(os.environ.get("DATA_DIR") or BASE, "estudos.db")
+EM_PRODUCAO = bool(os.environ.get("RENDER"))
+SENHA = os.environ.get("SENHA", "")
+if EM_PRODUCAO and not (SENHA and os.environ.get("SECRET_KEY")):
+    raise RuntimeError("Defina as variáveis de ambiente SENHA e SECRET_KEY no servidor.")
 
 # Curso de Python 3 do Curso em Vídeo (Gustavo Guanabara)
 CURSO_PYTHON = [
@@ -27,7 +34,12 @@ INTERVALOS_REVISAO = (1, 7, 30)  # dias após concluir a aula
 DIAS_NOME = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
 app = Flask(__name__)
-app.secret_key = "uso-local"
+app.secret_key = os.environ.get("SECRET_KEY") or "uso-local"
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=EM_PRODUCAO,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024)
 
 with open(os.path.join(BASE, "questoes.json"), encoding="utf-8") as f:
     QUESTOES = json.load(f)
@@ -251,7 +263,49 @@ def fmt_dia(d):
 
 @app.context_processor
 def globais():
-    return {"hoje": date.today(), "DIAS_NOME": DIAS_NOME}
+    return {"hoje": date.today(), "DIAS_NOME": DIAS_NOME,
+            "logado": bool(SENHA) and session.get("ok")}
+
+
+# ---------------------------------------------------------------- login
+# Só existe quando a variável SENHA está definida (servidor). Local, fica aberto.
+FALHAS_LOGIN = []  # horários das últimas senhas erradas
+
+
+@app.before_request
+def exigir_login():
+    if not SENHA or request.endpoint in ("login", "static") or session.get("ok"):
+        return None
+    if request.path.startswith("/api/"):
+        return jsonify(ok=False), 401
+    return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if not SENHA or session.get("ok"):
+        return redirect(url_for("inicio"))
+    if request.method == "POST":
+        agora = time.time()
+        FALHAS_LOGIN[:] = [t for t in FALHAS_LOGIN if agora - t < 600]
+        if len(FALHAS_LOGIN) >= 10:
+            flash("Muitas tentativas. Aguarde alguns minutos.")
+        elif hmac.compare_digest(request.form.get("senha", "").encode(), SENHA.encode()):
+            session.clear()
+            session["ok"] = True
+            session.permanent = True
+            return redirect(url_for("inicio"))
+        else:
+            FALHAS_LOGIN.append(agora)
+            time.sleep(1)
+            flash("Senha incorreta.")
+    return render_template("login.html")
+
+
+@app.post("/sair")
+def sair():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 # ---------------------------------------------------------------- páginas
@@ -508,9 +562,87 @@ def cursos_importar():
 
 @app.post("/cursos/importar-python")
 def cursos_importar_python():
-    for nome, url in CURSO_PYTHON:
-        importar(url, nome)
+    ok = [importar(url, nome) for nome, url in CURSO_PYTHON]
+    if not all(ok):
+        # O YouTube costuma bloquear o yt-dlp em servidores de nuvem:
+        # usa a lista de vídeos que acompanha o código.
+        with open(os.path.join(BASE, "curso_python.json"), encoding="utf-8") as f:
+            n = restaurar(json.load(f))
+        flash(f"Usei a lista de vídeos que acompanha o site ({n} vídeos).")
     return redirect(url_for("inicio"))
+
+
+def restaurar(dados):
+    """Grava cursos vindos de um JSON exportado. Progresso que já existe no
+    banco é mantido; o do arquivo só preenche o que estiver vazio."""
+    con = db()
+    total = 0
+    for c in dados.get("cursos", []):
+        videos = [{"id": str(v["id"]), "titulo": str(v["titulo"]),
+                   "duracao": int(v["duracao"]) if v.get("duracao") else None}
+                  for v in c.get("videos", [])
+                  if re.fullmatch(r"[\w-]{11}", str(v.get("id", "")))]
+        if not videos:
+            continue
+        url = c.get("playlist_url")
+        if url:
+            cid = gravar_playlist(str(c.get("nome") or "Curso"), url, videos)
+        else:  # curso de vídeos avulsos: casa pelo nome
+            nome = str(c.get("nome") or "Vídeos avulsos")
+            linha = con.execute(
+                "SELECT id FROM cursos WHERE nome=? AND playlist_url IS NULL", (nome,)).fetchone()
+            if linha:
+                cid = linha["id"]
+            else:
+                ordem = con.execute("SELECT COALESCE(MAX(ordem),0)+1 FROM cursos").fetchone()[0]
+                cid = con.execute("INSERT INTO cursos(nome, ordem) VALUES(?,?)",
+                                  (nome, ordem)).lastrowid
+            for pos, v in enumerate(videos, 1):
+                if not con.execute("SELECT 1 FROM itens WHERE curso_id=? AND video_id=?",
+                                   (cid, v["id"])).fetchone():
+                    tipo, numero = classificar(v["titulo"])
+                    con.execute("""INSERT INTO itens(curso_id,pos,video_id,titulo,duracao_seg,tipo,numero)
+                                   VALUES(?,?,?,?,?,?,?)""",
+                                (cid, pos, v["id"], v["titulo"], v["duracao"], tipo, numero))
+        for v in c.get("videos", []):
+            con.execute("""UPDATE itens SET
+                concluido_em=COALESCE(concluido_em, ?),
+                assistido_seg=MAX(assistido_seg, ?),
+                notas=CASE WHEN notas='' THEN ? ELSE notas END
+                WHERE curso_id=? AND video_id=?""",
+                        (v.get("concluido_em") or None, int(v.get("assistido_seg") or 0),
+                         str(v.get("notas") or ""), cid, str(v.get("id"))))
+        total += len(videos)
+    con.commit()
+    return total
+
+
+@app.route("/cursos/exportar")
+def cursos_exportar():
+    con = db()
+    cursos = []
+    for c in con.execute("SELECT * FROM cursos ORDER BY ordem, id").fetchall():
+        itens = con.execute("SELECT * FROM itens WHERE curso_id=? ORDER BY pos", (c["id"],))
+        cursos.append({"nome": c["nome"], "playlist_url": c["playlist_url"], "videos": [
+            {"id": i["video_id"], "titulo": i["titulo"], "duracao": i["duracao_seg"],
+             "concluido_em": i["concluido_em"], "assistido_seg": i["assistido_seg"],
+             "notas": i["notas"]} for i in itens]})
+    corpo = json.dumps({"cursos": cursos}, ensure_ascii=False, indent=1)
+    return Response(corpo, mimetype="application/json", headers={
+        "Content-Disposition": f"attachment; filename=estudos-{date.today().isoformat()}.json"})
+
+
+@app.post("/cursos/importar-json")
+def cursos_importar_json():
+    arq = request.files.get("arquivo")
+    try:
+        n = restaurar(json.load(arq.stream))
+    except Exception:  # arquivo ausente, JSON inválido ou formato inesperado
+        db().rollback()
+        flash("Não consegui ler esse arquivo. Use um JSON exportado por este site.")
+        return redirect(url_for("cursos"))
+    flash(f"{n} vídeos lidos do arquivo." if n else "O arquivo não tinha vídeos.")
+    return redirect(url_for("cursos"))
 
 
 @app.post("/cursos/<int:cid>/atualizar")

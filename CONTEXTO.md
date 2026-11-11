@@ -14,7 +14,7 @@ Funciona localmente: rotas, cronograma, simulados, revisão espaçada e históri
 A importação real pelo yt-dlp foi testada em 11/11/2026 a partir de um PC
 doméstico: os três Mundos importam 141 vídeos (aulas 1 a 23 e 113 exercícios;
 os exercícios 110 e 115 não estão nas playlists do canal).
-Nada foi publicado ainda: não existe repositório no GitHub nem serviço no Render.
+Pronto para publicar; ainda não existe repositório no GitHub nem serviço no Render.
 
 ## Como rodar
 
@@ -34,6 +34,8 @@ Na primeira tela, clicar em "Importar Curso de Python 3".
   pensa, festa, dorme, le).
 - `static/estilo.css`: identidade visual (tons quentes, abas e botões em relevo).
 - `estudos.db`: SQLite criado na primeira execução. Não versionar.
+- `curso_python.json`: lista de vídeos dos três Mundos, usada se o YouTube bloquear o servidor.
+- `render.yaml`: configuração do serviço no Render.
 
 ## Como funciona
 
@@ -60,41 +62,36 @@ Na primeira tela, clicar em "Importar Curso de Python 3".
 - Mundo 2 (confirmado): https://www.youtube.com/playlist?list=PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye
 - Mundo 3 (confirmado): https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH
 
-## Pendências para publicar no Render
+## Publicação no Render
 
-O app foi feito para rodar local. Antes de publicar:
+O código está pronto para o Render (plano Starter + disco persistente). O
+arquivo `render.yaml` descreve tudo: no painel, New > Blueprint, escolher o
+repositório e informar a `SENHA` quando pedir.
 
-1. **Login.** Não há senha; na internet, qualquer pessoa com o link veria e
-   alteraria o progresso. Adicionar uma tela de senha (variável de ambiente
-   `SENHA`) e tirar o `app.secret_key` fixo do código (usar `SECRET_KEY`).
-2. **Banco.** O disco do plano gratuito do Render é apagado a cada deploy ou
-   reinício, então o SQLite perde o histórico. Opções: Postgres (o gratuito do
-   Render expira 30 dias após criado), disco persistente (plano pago) ou um
-   Postgres gratuito permanente de outro provedor (ex.: Neon). Migrar para
-   Postgres exige trocar `?` por `%s`, `INSERT OR IGNORE/REPLACE` por
-   `ON CONFLICT`, e `lastrowid` por `RETURNING id`.
-3. **Servidor de produção.** Adicionar `gunicorn` ao `requirements.txt`.
-   Build: `pip install -r requirements.txt`. Start: `gunicorn app:app`.
-4. **Importação no servidor.** O YouTube pode bloquear o yt-dlp em IPs de nuvem.
-   Plano B: importar localmente e levar a lista de vídeos para o servidor
-   (exportar/importar JSON) ou embutir a lista no código.
-5. **Plano gratuito do Render:** o serviço dorme após 15 min sem acesso e leva
-   cerca de 1 min para acordar.
+- **Login:** só existe quando a variável `SENHA` está definida. Local, sem a
+  variável, o site abre direto. No Render (`RENDER` definida) o app se recusa
+  a subir sem `SENHA` e `SECRET_KEY`. Dez senhas erradas em 10 min bloqueiam novas tentativas.
+- **Banco:** continua SQLite. `DATA_DIR=/var/data` aponta para o disco
+  persistente; sem o disco, o histórico some a cada deploy.
+- **Servidor:** `gunicorn app:app --workers 1 --threads 4 --timeout 180`.
+  Manter 1 worker (SQLite e contador de login vivem no processo).
+- **Fuso:** `TZ=America/Sao_Paulo`, senão o "hoje" vira à 21h (servidor em UTC).
+- **Importação no servidor:** se o YouTube bloquear o yt-dlp, o botão
+  "Importar Curso de Python 3" usa `curso_python.json` (lista dos 141 vídeos
+  gerada em 11/11/2026). Para outras playlists: importar local e levar pelo
+  backup em Cursos > Backup.
+- **Backup:** Cursos > Backup exporta/importa um JSON com vídeos, conclusões,
+  tempo assistido e anotações (não leva simulados nem revisões).
 
-## Passos de Git e GitHub
+## Git e GitHub
 
-    git init
-    git add .
-    git commit -m "Site de estudos: versão inicial"
-    git branch -M main
+Repositório local criado na branch `main`. Falta criar o repositório vazio e
+privado `site-de-estudos` no GitHub e enviar:
+
     git remote add origin https://github.com/gustaavotrabalho-glitch/site-de-estudos.git
     git push -u origin main
-
-Criar antes o repositório vazio `site-de-estudos` no GitHub (privado). O
-`.gitignore` já exclui o banco e o ambiente virtual.
-
 ## Ideias de evolução
 
 - Banco de questões para outros cursos e geração de questões por IA.
 - Flashcards e campo "explique com suas palavras" com correção.
-- Exportar/importar o progresso em JSON.
+- Incluir simulados e revisões no backup em JSON.

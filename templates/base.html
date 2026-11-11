@@ -13,11 +13,16 @@
   {% set abas = [('inicio', 'Hoje'), ('plano', 'Cronograma'), ('simulado', 'Simulados'),
                  ('historico', 'Histórico'), ('cursos', 'Cursos'), ('config', 'Configuração')] %}
   {% set atual = 'simulado' if request.endpoint == 'corrigir' else request.endpoint %}
+  {% if request.endpoint != 'login' %}
   <nav>
     {% for rota, nome in abas %}
     <a class="aba {{ 'ativa' if atual == rota }}" href="{{ url_for(rota) }}">{{ nome }}</a>
     {% endfor %}
+    {% if logado %}
+    <form method="post" action="{{ url_for('sair') }}" class="sair"><button class="aba">Sair</button></form>
+    {% endif %}
   </nav>
+  {% endif %}
 </header>
 <main>
   {% for m in get_flashed_messages() %}<p class="aviso">{{ m }}</p>{% endfor %}

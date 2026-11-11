@@ -1,0 +1,727 @@
+{
+ "cursos": [
+  {
+   "nome": "Python 3 - Mundo 1: Fundamentos",
+   "playlist_url": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
+   "videos": [
+    {
+     "id": "S9uPNppGsGo",
+     "titulo": "Curso Python #01 - Seja um Programador",
+     "duracao": 1747
+    },
+    {
+     "id": "Mp0vhMDI7fA",
+     "titulo": "Curso Python #02 - Para que serve o Python?",
+     "duracao": 1313
+    },
+    {
+     "id": "VuKvR1J2LQE",
+     "titulo": "Curso Python #03 - Instalando o Python3 e o IDLE",
+     "duracao": 1069
+    },
+    {
+     "id": "31llNGKWDdo",
+     "titulo": "Curso Python #04 - Primeiros comandos em Python3",
+     "duracao": 1653
+    },
+    {
+     "id": "U_A2kwUfmlw",
+     "titulo": "Seja APOIADOR e receba RECOMPENSAS",
+     "duracao": 295
+    },
+    {
+     "id": "ElRd0cbXIv4",
+     "titulo": "Curso Python #05 - Instalando o PyCharm e o QPython3",
+     "duracao": 1901
+    },
+    {
+     "id": "XND4VeMMzqg",
+     "titulo": "PyCharm mudou! Saiba como treinar Python no PC, celular e tablet",
+     "duracao": 1098
+    },
+    {
+     "id": "nIHq1MtJaKs",
+     "titulo": "Exercício Python #001 - Deixando tudo pronto",
+     "duracao": 751
+    },
+    {
+     "id": "FNqdV5Zb_5Q",
+     "titulo": "Exercício Python #002 - Respondendo ao Usuário",
+     "duracao": 286
+    },
+    {
+     "id": "hdDHg1p3YVc",
+     "titulo": "Curso Python #06 - Tipos Primitivos e Saída de Dados",
+     "duracao": 1781
+    },
+    {
+     "id": "PB254Cfjlyk",
+     "titulo": "Exercício Python #003 - Somando dois números",
+     "duracao": 336
+    },
+    {
+     "id": "tHYxjJxtJko",
+     "titulo": "Exercício Python #004 - Dissecando uma Variável",
+     "duracao": 517
+    },
+    {
+     "id": "Vw6gLypRKmY",
+     "titulo": "Curso Python #07 - Operadores Aritméticos",
+     "duracao": 2424
+    },
+    {
+     "id": "664e0G_S9nU",
+     "titulo": "Exercício Python #005 - Antecessor e Sucessor",
+     "duracao": 313
+    },
+    {
+     "id": "mqcNw_dhl8I",
+     "titulo": "Exercício Python #006 - Dobro, Triplo, Raiz Quadrada",
+     "duracao": 503
+    },
+    {
+     "id": "_QfISzy0IKs",
+     "titulo": "Exercício Python #007 - Média Aritmética",
+     "duracao": 476
+    },
+    {
+     "id": "KjcdG05EAZc",
+     "titulo": "Exercício Python #008 - Conversor de Medidas",
+     "duracao": 357
+    },
+    {
+     "id": "qajq3SI0QQs",
+     "titulo": "Exercício Python #009 - Tabuada",
+     "duracao": 434
+    },
+    {
+     "id": "xM4AX3Lp2mo",
+     "titulo": "Exercício Python #010 - Conversor de Moedas",
+     "duracao": 447
+    },
+    {
+     "id": "mzSJpn9ldt4",
+     "titulo": "Exercício Python #011 - Pintando Parede",
+     "duracao": 417
+    },
+    {
+     "id": "4MAmKOT9FeU",
+     "titulo": "Exercício Python #012 - Calculando Descontos",
+     "duracao": 561
+    },
+    {
+     "id": "cTkivN8XcJ0",
+     "titulo": "Exercício Python #013 - Reajuste Salarial",
+     "duracao": 382
+    },
+    {
+     "id": "9l_Gay8BuAw",
+     "titulo": "Exercício Python #014 - Conversor de Temperaturas",
+     "duracao": 410
+    },
+    {
+     "id": "I4NYUeetLAc",
+     "titulo": "Exercício Python #015 - Aluguel de Carros",
+     "duracao": 468
+    },
+    {
+     "id": "oOUyhGNib2Q",
+     "titulo": "Curso Python #08 - Utilizando Módulos",
+     "duracao": 2009
+    },
+    {
+     "id": "-iSbDpl5Jhw",
+     "titulo": "Exercício Python #016 - Quebrando um número",
+     "duracao": 443
+    },
+    {
+     "id": "vmPW9iWsYkY",
+     "titulo": "Exercício Python #017 - Catetos e Hipotenusa",
+     "duracao": 442
+    },
+    {
+     "id": "9GvsphwW26k",
+     "titulo": "Exercício Python #018 - Seno, Cosseno e Tangente",
+     "duracao": 519
+    },
+    {
+     "id": "_Nk02-mfB5I",
+     "titulo": "Exercício Python #019 - Sorteando um item na lista",
+     "duracao": 389
+    },
+    {
+     "id": "OPh0nngbBSY",
+     "titulo": "Exercício Python #020 - Sorteando uma ordem na lista",
+     "duracao": 349
+    },
+    {
+     "id": "9FiEji_fzvk",
+     "titulo": "Exercício Python #021 - Tocando um MP3",
+     "duracao": 466
+    },
+    {
+     "id": "a7DH88vk2Sk",
+     "titulo": "Curso Python #09 - Manipulando Texto",
+     "duracao": 2807
+    },
+    {
+     "id": "EQQt-6QqXOs",
+     "titulo": "Exercício Python #022 - Analisador de Textos",
+     "duracao": 657
+    },
+    {
+     "id": "wD2aerLMBWA",
+     "titulo": "Exercício Python #023 - Separando dígitos de um número",
+     "duracao": 496
+    },
+    {
+     "id": "QroT8cZMRnc",
+     "titulo": "Exercício Python #024 - Verificando as primeiras letras de um texto",
+     "duracao": 348
+    },
+    {
+     "id": "WHWGz2Dy1ZU",
+     "titulo": "Exercício Python #025 - Procurando uma string dentro de outra",
+     "duracao": 333
+    },
+    {
+     "id": "23UOVEetNPY",
+     "titulo": "Exercício Python #026 - Primeira e última ocorrência de uma string",
+     "duracao": 586
+    },
+    {
+     "id": "SifYYsXhLM8",
+     "titulo": "Exercício Python #027 - Primeiro e último nome de uma pessoa",
+     "duracao": 463
+    },
+    {
+     "id": "K10u3XIf1-Q",
+     "titulo": "Curso Python #10 - Condições (Parte 1)",
+     "duracao": 2085
+    },
+    {
+     "id": "kchC5KLZSZ4",
+     "titulo": "Exercício Python #028 - Jogo da Adivinhação v.1.0",
+     "duracao": 622
+    },
+    {
+     "id": "hgJ_ETNGSj8",
+     "titulo": "Exercício Python #029 - Radar eletrônico",
+     "duracao": 521
+    },
+    {
+     "id": "4vFCzKuHOn4",
+     "titulo": "Exercício Python #030 - Par ou Ímpar?",
+     "duracao": 354
+    },
+    {
+     "id": "PGqHyzWoagc",
+     "titulo": "Exercício Python #031 - Custo da Viagem",
+     "duracao": 437
+    },
+    {
+     "id": "cyGY_83m4Xw",
+     "titulo": "Exercício Python #032 - Ano Bissexto",
+     "duracao": 526
+    },
+    {
+     "id": "a_8FbW5oH6I",
+     "titulo": "Exercício Python #033 - Maior e menor valores",
+     "duracao": 505
+    },
+    {
+     "id": "Sfadj_AzKHw",
+     "titulo": "Exercício Python #034 - Aumentos múltiplos",
+     "duracao": 459
+    },
+    {
+     "id": "NZiNphKkxhg",
+     "titulo": "Exercício Python #035 - Analisando Triângulo v1.0",
+     "duracao": 649
+    },
+    {
+     "id": "0hBIhkcA8O8",
+     "titulo": "Curso Python #11 - Cores no Terminal",
+     "duracao": 1843
+    }
+   ]
+  },
+  {
+   "nome": "Python 3 - Mundo 2: Estruturas de Controle",
+   "playlist_url": "https://www.youtube.com/playlist?list=PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye",
+   "videos": [
+    {
+     "id": "nJkVHusJp6E",
+     "titulo": "Mundo 02 - Curso de Python - Dicas e Regras",
+     "duracao": 1069
+    },
+    {
+     "id": "XND4VeMMzqg",
+     "titulo": "PyCharm mudou! Saiba como treinar Python no PC, celular e tablet",
+     "duracao": 1098
+    },
+    {
+     "id": "j9bYDjaAYzw",
+     "titulo": "Curso Python #012 - Condições Aninhadas",
+     "duracao": 1775
+    },
+    {
+     "id": "IV13X0QOMU8",
+     "titulo": "Exercício Python #036 - Aprovando Empréstimo",
+     "duracao": 708
+    },
+    {
+     "id": "B3F0IjH5WAM",
+     "titulo": "Exercício Python #037 - Conversor de Bases Numéricas",
+     "duracao": 674
+    },
+    {
+     "id": "iuPbB9uHczM",
+     "titulo": "Exercício Python #038 - Comparando números",
+     "duracao": 401
+    },
+    {
+     "id": "ePwP4gU_waY",
+     "titulo": "Exercício Python #039 - Alistamento Militar",
+     "duracao": 775
+    },
+    {
+     "id": "QuWDyUeoaJs",
+     "titulo": "Exercício Python #040 - Aquele clássico da Média",
+     "duracao": 588
+    },
+    {
+     "id": "ZiC5NgSGJXU",
+     "titulo": "Python Exercício #041 - Classificando Atletas",
+     "duracao": 372
+    },
+    {
+     "id": "ZX7sCPjcHA0",
+     "titulo": "Exercício Python #042 - Analisando Triângulos v2.0",
+     "duracao": 831
+    },
+    {
+     "id": "b7r34za963I",
+     "titulo": "Exercício Python #043 - Índice de Massa Corporal",
+     "duracao": 811
+    },
+    {
+     "id": "I-SH3QchuZ4",
+     "titulo": "Exercício Python #044 - Gerenciador de Pagamentos",
+     "duracao": 924
+    },
+    {
+     "id": "tapTa6KVG-A",
+     "titulo": "Exercício Python #045 - GAME: Pedra Papel e Tesoura",
+     "duracao": 1007
+    },
+    {
+     "id": "cL4YDtFnCt4",
+     "titulo": "Curso Python #013 - Estrutura de repetição for",
+     "duracao": 2125
+    },
+    {
+     "id": "NR1RKt6NT8s",
+     "titulo": "Exercício Python #046 - Contagem regressiva",
+     "duracao": 445
+    },
+    {
+     "id": "Qws8-E-YrlY",
+     "titulo": "Exercício Python #047 - Contagem de pares",
+     "duracao": 431
+    },
+    {
+     "id": "iHjsUxNA-wo",
+     "titulo": "Exercício Python #048 - Soma ímpares múltiplos de três",
+     "duracao": 580
+    },
+    {
+     "id": "QtElJDa9ICM",
+     "titulo": "Exercício Python #049 - Tabuada v.2.0",
+     "duracao": 397
+    },
+    {
+     "id": "rJaBLOW57Jg",
+     "titulo": "Exercício Python #050 - Soma dos pares",
+     "duracao": 489
+    },
+    {
+     "id": "-OnqSGh0u4g",
+     "titulo": "Exercício Python #051 - Progressão Aritmética",
+     "duracao": 518
+    },
+    {
+     "id": "Er5Hyd4LyVw",
+     "titulo": "Exercício Python #052 - Números primos",
+     "duracao": 676
+    },
+    {
+     "id": "5VBWe6BXzRo",
+     "titulo": "Exercício Python #053 - Detector de Palíndromo",
+     "duracao": 731
+    },
+    {
+     "id": "IL5iBWoKRIs",
+     "titulo": "Exercício Python #054 - Grupo da Maioridade",
+     "duracao": 602
+    },
+    {
+     "id": "Kjpb_IAOKRQ",
+     "titulo": "Exercício Python #055 - Maior e menor da sequência",
+     "duracao": 611
+    },
+    {
+     "id": "fokDF4th0IY",
+     "titulo": "Exercício Python #056 - Analisador completo",
+     "duracao": 827
+    },
+    {
+     "id": "LH6OIn2lBaI",
+     "titulo": "Curso Python #014 - Estrutura de repetição while",
+     "duracao": 2298
+    },
+    {
+     "id": "JGztEBLGj5E",
+     "titulo": "Exercício Python #057 - Validação de Dados",
+     "duracao": 584
+    },
+    {
+     "id": "-QkOIHJ1Chw",
+     "titulo": "Exercício Python #058 - Jogo da Adivinhação v2.0",
+     "duracao": 686
+    },
+    {
+     "id": "OBJL5vPj4-E",
+     "titulo": "Exercício Python #059 - Criando um Menu de Opções",
+     "duracao": 874
+    },
+    {
+     "id": "9dlBZlkvvxY",
+     "titulo": "Exercício Python #060 - Cálculo do Fatorial",
+     "duracao": 730
+    },
+    {
+     "id": "vu5ehetQGe8",
+     "titulo": "Exercício Python #061 - Progressão Aritmética v2.0",
+     "duracao": 553
+    },
+    {
+     "id": "BWAWq7n6PCk",
+     "titulo": "Exercício Python #062 - Super Progressão Aritmética v3.0",
+     "duracao": 577
+    },
+    {
+     "id": "w7yn1_Mfu0E",
+     "titulo": "Exercício Python #063 - Sequência de Fibonacci v1.0",
+     "duracao": 688
+    },
+    {
+     "id": "mYlbttiLHM0",
+     "titulo": "Exercício Python #064 - Tratando vários valores v1.0",
+     "duracao": 722
+    },
+    {
+     "id": "QNPuPlPM--0",
+     "titulo": "Exercício Python #065 - Maior e Menor valores",
+     "duracao": 714
+    },
+    {
+     "id": "1OFp_-R2B2A",
+     "titulo": "Curso Python #15 - Interrompendo repetições while",
+     "duracao": 2490
+    },
+    {
+     "id": "d2ug6quC1bk",
+     "titulo": "Exercício Python #066 - Vários números com flag",
+     "duracao": 805
+    },
+    {
+     "id": "X0a5aZg93Uc",
+     "titulo": "Exercício Python #067 - Tabuada v3.0",
+     "duracao": 528
+    },
+    {
+     "id": "EIzgKCCDdc0",
+     "titulo": "Exercício Python #068 - Jogo do Par ou Ímpar",
+     "duracao": 775
+    },
+    {
+     "id": "4Ca6iRJo3M0",
+     "titulo": "Exercício Python #069 - Análise de dados do grupo",
+     "duracao": 784
+    },
+    {
+     "id": "hS8QdW-1HTo",
+     "titulo": "Exercício Python #070 - Estatísticas em produtos",
+     "duracao": 908
+    },
+    {
+     "id": "_XGgwltYpYk",
+     "titulo": "Exercício Python #071 - Simulador de Caixa Eletrônico",
+     "duracao": 810
+    }
+   ]
+  },
+  {
+   "nome": "Python 3 - Mundo 3: Estruturas Compostas",
+   "playlist_url": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH",
+   "videos": [
+    {
+     "id": "0LB3FSfjvao",
+     "titulo": "Curso Python #16 - Tuplas",
+     "duracao": 3221
+    },
+    {
+     "id": "XND4VeMMzqg",
+     "titulo": "PyCharm mudou! Saiba como treinar Python no PC, celular e tablet",
+     "duracao": 1098
+    },
+    {
+     "id": "ei2Kr3ccfO0",
+     "titulo": "Exercício Python #072 - Número por Extenso",
+     "duracao": 657
+    },
+    {
+     "id": "RexybLcGewA",
+     "titulo": "Exercício Python #073 - Tuplas com Times de Futebol",
+     "duracao": 822
+    },
+    {
+     "id": "mlwt2CRQkTQ",
+     "titulo": "Exercício Python #074 - Maior e menor valores em Tupla",
+     "duracao": 568
+    },
+    {
+     "id": "1u7oA8ckjAc",
+     "titulo": "Exercício Python #075 - Análise de dados em uma Tupla",
+     "duracao": 647
+    },
+    {
+     "id": "Qp2cXfCHk2I",
+     "titulo": "Exercício Python #076 - Lista de Preços com Tupla",
+     "duracao": 538
+    },
+    {
+     "id": "8BgSqrOpKvU",
+     "titulo": "Exercício Python #077 - Contando vogais em Tupla",
+     "duracao": 533
+    },
+    {
+     "id": "N1hTsbW50eM",
+     "titulo": "Curso Python #17 - Listas (Parte 1)",
+     "duracao": 2417
+    },
+    {
+     "id": "q8Z1cRdJnfk",
+     "titulo": "Exercício Python #078 - Maior e Menor valores na Lista",
+     "duracao": 933
+    },
+    {
+     "id": "LkAzRnc_GPk",
+     "titulo": "Exercício Python #079 - Valores únicos em uma Lista",
+     "duracao": 614
+    },
+    {
+     "id": "QDpwjBYRcVE",
+     "titulo": "Exercício Python #080 - Lista ordenada sem repetições",
+     "duracao": 799
+    },
+    {
+     "id": "SXJKAVVlvGA",
+     "titulo": "Exercício Python #081 - Extraindo dados de uma Lista",
+     "duracao": 692
+    },
+    {
+     "id": "uk0gDFQEo_I",
+     "titulo": "Exercício Python #082 - Dividindo valores em várias listas",
+     "duracao": 536
+    },
+    {
+     "id": "dvhP41Z7TLk",
+     "titulo": "Exercício Python #083 - Validando expressões matemáticas",
+     "duracao": 638
+    },
+    {
+     "id": "YV_JQmZNFsk",
+     "titulo": "Curso Python #17 - Listas (Parte 2)",
+     "duracao": 2341
+    },
+    {
+     "id": "zPtvuLiEdKk",
+     "titulo": "Exercício Python #084 - Lista composta e análise de dados",
+     "duracao": 1044
+    },
+    {
+     "id": "2-fy24bbMJ4",
+     "titulo": "Exercício Python #085 - Listas com pares e ímpares",
+     "duracao": 658
+    },
+    {
+     "id": "EGmlFdwD4C4",
+     "titulo": "Exercício Python #086 - Matriz em Python",
+     "duracao": 709
+    },
+    {
+     "id": "QhS829x6up4",
+     "titulo": "Exercício Python #087 - Mais sobre Matriz em Python",
+     "duracao": 718
+    },
+    {
+     "id": "Hd7Ycaj61xE",
+     "titulo": "Exercício Python #088 - Palpites para a Mega Sena",
+     "duracao": 903
+    },
+    {
+     "id": "7xrCJnniqMw",
+     "titulo": "Exercício Python #089 - Boletim com listas compostas",
+     "duracao": 900
+    },
+    {
+     "id": "ZWj8o692qGY",
+     "titulo": "Curso Python #19 - Dicionários",
+     "duracao": 2717
+    },
+    {
+     "id": "HipQYUk4koA",
+     "titulo": "Exercício Python #090 - Dicionário em Python",
+     "duracao": 555
+    },
+    {
+     "id": "cwrqIztaAwk",
+     "titulo": "Exercício Python #091 - Jogo de Dados em Python",
+     "duracao": 831
+    },
+    {
+     "id": "Vsqemzdrj78",
+     "titulo": "Exercício Python #092 - Cadastro de Trabalhador em Python",
+     "duracao": 730
+    },
+    {
+     "id": "5yKiud-YNaE",
+     "titulo": "Exercício Python #093 - Cadastro de Jogador de Futebol",
+     "duracao": 775
+    },
+    {
+     "id": "ETnExBCFeps",
+     "titulo": "Exercício Python #094 - Unindo dicionários e listas",
+     "duracao": 1098
+    },
+    {
+     "id": "mw1So0r317Y",
+     "titulo": "Exercício Python #095 - Aprimorando os Dicionários",
+     "duracao": 1214
+    },
+    {
+     "id": "ezfr9d7wd_k",
+     "titulo": "Curso Python #20 - Funções (Parte 1)",
+     "duracao": 3127
+    },
+    {
+     "id": "oV1s53YGtvE",
+     "titulo": "Exercício Python #096 - Função que calcula área",
+     "duracao": 498
+    },
+    {
+     "id": "Q6basnSo7r0",
+     "titulo": "Exercício Python #097 - Um print especial",
+     "duracao": 472
+    },
+    {
+     "id": "DCBlt_z2UOE",
+     "titulo": "Exercício Python #098 - Função de Contador",
+     "duracao": 996
+    },
+    {
+     "id": "vp9UX7wr92o",
+     "titulo": "Exercício Python #099 - Função que descobre o maior",
+     "duracao": 621
+    },
+    {
+     "id": "MEs-41JcuhM",
+     "titulo": "Exercício Python #100 - Funções para sortear e somar",
+     "duracao": 721
+    },
+    {
+     "id": "etjJ_4Eqrk8",
+     "titulo": "Curso Python #21 - Funções (Parte 2)",
+     "duracao": 3004
+    },
+    {
+     "id": "czDcimdc3GU",
+     "titulo": "Exercício Python #101 - Funções para votação",
+     "duracao": 560
+    },
+    {
+     "id": "84jUX96cs7Q",
+     "titulo": "Exercício Python #102 - Função para Fatorial",
+     "duracao": 468
+    },
+    {
+     "id": "FbOvilKfHMI",
+     "titulo": "Exercício Python #103 - Ficha do Jogador",
+     "duracao": 475
+    },
+    {
+     "id": "VrQmMbPpbf0",
+     "titulo": "Exercício Python #104 - Validando entrada de dados em Python",
+     "duracao": 499
+    },
+    {
+     "id": "Kbs97l38vVQ",
+     "titulo": "Exercício Python #105 - Analisando e gerando Dicionários",
+     "duracao": 605
+    },
+    {
+     "id": "BMKYnZoxy88",
+     "titulo": "Exercício Python #106 - Sistema interativo de ajuda em Python",
+     "duracao": 839
+    },
+    {
+     "id": "s3r8_Aug4y8",
+     "titulo": "Curso Python #22 - Módulos e Pacotes",
+     "duracao": 2270
+    },
+    {
+     "id": "y8pI8YBphQI",
+     "titulo": "Exercício Python #107 - Exercitando módulos em Python",
+     "duracao": 768
+    },
+    {
+     "id": "KtRkGEeUdqE",
+     "titulo": "Exercício Python #108 - Formatando Moedas em Python",
+     "duracao": 735
+    },
+    {
+     "id": "Y0zNYTHoGhQ",
+     "titulo": "Exercício Python #109 - Formatando Moedas em Python",
+     "duracao": 644
+    },
+    {
+     "id": "uBQ0--sRFUI",
+     "titulo": "Exercício Python #111 - Transformando módulos em pacotes",
+     "duracao": 553
+    },
+    {
+     "id": "6vADeY5_pMs",
+     "titulo": "Exercício Python #112 - Entrada de dados monetários",
+     "duracao": 819
+    },
+    {
+     "id": "xz2B3bfNjEk",
+     "titulo": "Curso Python #23 - Tratamento de Erros e Exceções",
+     "duracao": 2262
+    },
+    {
+     "id": "KowQ_UIMuI8",
+     "titulo": "Exercício Python #113 - Funções aprofundadas em Python",
+     "duracao": 815
+    },
+    {
+     "id": "8jAykqxIeqw",
+     "titulo": "Exercício Python #114 - Site está acessível?",
+     "duracao": 583
+    }
+   ]
+  }
+ ]
+}

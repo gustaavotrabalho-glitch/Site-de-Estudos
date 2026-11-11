@@ -1,0 +1,26 @@
+# Blueprint do Render: no painel, New > Blueprint e escolha este repositório.
+services:
+  - type: web
+    name: site-de-estudos
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    # Um único processo: o SQLite e o contador de tentativas de login ficam nele.
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /login
+    disk:
+      name: dados
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATA_DIR
+        value: /var/data
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SENHA
+        sync: false
