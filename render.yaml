@@ -9,6 +9,8 @@ services:
     # Um único processo: o SQLite e o contador de tentativas de login ficam nele.
     startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 180
     healthCheckPath: /login
+    domains:
+      - estudosdogustavo.com.br
     disk:
       name: dados
       mountPath: /var/data
