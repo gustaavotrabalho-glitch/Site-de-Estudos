@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('le', 90) }}<h1>Cronograma</h1></div>
+<p class="fraco">Carga de {{ cfg.horas_dia|round(1) }}h por dia · cada vídeo conta {{ cfg.fator }}x a duração (tempo para pausar e praticar) · recalculado a partir de hoje a cada acesso. <a href="{{ url_for('config') }}">Alterar</a></p>
+{% if not dias %}<div class="cartao"><p>Nada pendente.</p></div>{% endif %}
+{% for d in dias %}
+<div class="cartao">
+  <h3>{{ d.dia|dia }} <small>{{ d.itens|length }} vídeos · {{ d.seg|tempo }}</small></h3>
+  <ol class="lista">
+  {% for it in d.itens %}
+    <li><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
+        <span class="etq {{ it.tipo }}">{{ 'exercício' if it.tipo == 'exercicio' else 'aula' }}</span>
+        <span class="fraco">{{ it.duracao_seg|tempo }}</span></li>
+  {% endfor %}
+  </ol>
+</div>
+{% endfor %}
+{% endblock %}

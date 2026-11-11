@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Cursos</h1>
+
+<div class="cartao">
+  <h3>Importar playlist do YouTube</h3>
+  <form method="post" action="{{ url_for('cursos_importar') }}" class="em-linha">
+    <input name="url" placeholder="https://www.youtube.com/playlist?list=..." required>
+    <button class="principal">Importar</button>
+  </form>
+  {% if not cursos %}
+  <form method="post" action="{{ url_for('cursos_importar_python') }}">
+    <button>Importar Curso de Python 3 (Mundos 1, 2 e 3)</button>
+  </form>
+  {% endif %}
+</div>
+
+<details class="cartao">
+  <summary>Adicionar um vídeo manualmente</summary>
+  <form method="post" action="{{ url_for('cursos_video') }}" class="em-linha">
+    <input name="url" placeholder="Link do vídeo" required>
+    <input name="titulo" placeholder="Título" required>
+    <input name="minutos" type="number" min="1" placeholder="Minutos" style="max-width:7rem">
+    <select name="curso_id">
+      <option value="">Vídeos avulsos</option>
+      {% for c in cursos %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+    </select>
+    <button>Adicionar</button>
+  </form>
+</details>
+
+{% for c in cursos %}
+<details class="cartao">
+  <summary><b>{{ c.nome }}</b> <span class="fraco">{{ c.feitos or 0 }}/{{ c.total }} concluídos</span></summary>
+  <div class="acoes">
+    {% if c.playlist_url %}
+    <form method="post" action="{{ url_for('cursos_atualizar', cid=c.id) }}"><button>Atualizar da playlist</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('cursos_excluir', cid=c.id) }}">
+      <label class="fraco"><input type="checkbox" required> confirmo excluir o curso e o progresso</label>
+      <button>Excluir</button>
+    </form>
+  </div>
+  <ol class="lista">
+  {% for it in itens[c.id] %}
+    <li class="{{ 'feito' if it.concluido_em else '' }}"><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
+      <span class="fraco">{{ it.duracao_seg|tempo }}{% if it.concluido_em %} · concluído {{ it.concluido_em|dia }}{% endif %}</span></li>
+  {% endfor %}
+  </ol>
+</details>
+{% endfor %}
+{% endblock %}

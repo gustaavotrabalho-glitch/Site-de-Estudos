@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('festa' if acertos / total >= 0.7 else 'pensa', 110) }}<div><h1>{{ titulo }}: {{ acertos }}/{{ total }} ({{ (100 * acertos / total)|round|int }}%)</h1><p>{% if acertos / total >= 0.7 %}Bom resultado.{% else %}Vale rever a aula; as erradas foram para o caderno de erros.{% endif %}</p></div></div>
+{% for r in resultado %}
+<div class="cartao questao {{ 'certa' if r.ok else 'errada' }}">
+  <p class="enunciado"><b>{{ loop.index }}.</b> <span class="pre">{{ r.q.pergunta }}</span></p>
+  {% if not r.ok %}<p>Sua resposta: <code>{{ r.q.opcoes[r.escolhida] if r.escolhida is not none else 'em branco' }}</code></p>{% endif %}
+  <p>Resposta certa: <code>{{ r.q.opcoes[r.q.correta] }}</code></p>
+  <p class="fraco">{{ r.q.explicacao }}</p>
+</div>
+{% endfor %}
+<p>
+  <a class="botao" href="{{ url_for('simulado') }}">Outros simulados</a>
+  <a class="botao" href="{{ url_for('inicio') }}">Voltar para hoje</a>
+</p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('dorme', 110) }}<div><h1>Comece importando o curso</h1><p>Ainda não há nada para estudar por aqui.</p></div></div>
+<div class="cartao">
+  <p>O site busca no YouTube a lista de vídeos, com título e duração, e monta o cronograma pela sua carga diária.</p>
+  <form method="post" action="{{ url_for('cursos_importar_python') }}">
+    <button class="principal">Importar Curso de Python 3 (Mundos 1, 2 e 3)</button>
+  </form>
+  <p class="fraco">Leva alguns segundos e precisa de internet. Para outra playlist, use a página <a href="{{ url_for('cursos') }}">Cursos</a>.</p>
+</div>
+{% endblock %}

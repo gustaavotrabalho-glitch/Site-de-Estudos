@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('le', 110) }}<div><h1>Histórico</h1><p>Sua evolução dia a dia.</p></div></div>
+<div class="grade4">
+  <div class="cartao num"><b>{{ sequencia }}</b><span>dias seguidos</span></div>
+  <div class="cartao num"><b>{{ total_assistido|tempo }}</b><span>assistido no total</span></div>
+</div>
+
+<h2>Últimos 30 dias <small>vídeos concluídos por dia</small></h2>
+<div class="cartao grafico">
+  {% for d in dias %}
+  <div class="col" title="{{ d.dia|dia }}: {{ d.n }} vídeos, {{ d.assistido|tempo }} assistidos">
+    <span>{{ d.n if d.n else '' }}</span>
+    <i style="height:{{ (100 * d.n / maior)|round|int }}%"></i>
+    <em>{{ d.dia.strftime('%d') }}</em>
+  </div>
+  {% endfor %}
+</div>
+
+{% if desempenho %}
+<h2>Acertos por aula</h2>
+<div class="cartao">
+  {% for aula_n, v in desempenho %}
+  {% set p = (100 * v[0] / v[1])|round|int %}
+  <div class="linha-barra">
+    <span>Aula {{ aula_n }}</span>
+    <div class="barra {{ 'ruim' if p < 70 else '' }}"><i style="width:{{ p }}%"></i></div>
+    <span class="fraco">{{ v[0] }}/{{ v[1] }} ({{ p }}%)</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if tentativas %}
+<h2>Simulados</h2>
+<table>
+  <tr><th>Data</th><th>Simulado</th><th>Acertos</th></tr>
+  {% for t in tentativas %}
+  <tr><td>{{ t.feita_em|dia }}</td><td>{{ t.escopo }}</td><td>{{ t.acertos }}/{{ t.total }} ({{ (100 * t.acertos / t.total)|round|int }}%)</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Vídeos concluídos</h2>
+{% if concluidos %}
+<table>
+  <tr><th>Data</th><th>Vídeo</th><th>Duração</th></tr>
+  {% for it in concluidos %}
+  <tr><td>{{ it.concluido_em|dia }}</td><td><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a></td><td>{{ it.duracao_seg|tempo }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="cartao"><p>Nenhum vídeo concluído ainda.</p></div>
+{% endif %}
+{% endblock %}

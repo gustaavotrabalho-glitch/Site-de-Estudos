@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}{{ it.titulo }}{% endblock %}
+{% block conteudo %}
+<p class="fraco">{{ it.curso }}</p>
+<h1>{{ it.titulo }}</h1>
+
+<div class="video"><div id="player"></div></div>
+
+<div class="acoes">
+  {% if anterior %}<a class="botao" href="{{ url_for('aula', item_id=anterior) }}">Anterior</a>{% endif %}
+  <form method="post" action="{{ url_for('concluir', item_id=it.id) }}">
+    <input type="hidden" name="proxima" value="{{ proxima or '' }}">
+    {% if it.concluido_em %}
+      <button>Concluída em {{ it.concluido_em|dia }} (desfazer)</button>
+    {% else %}
+      <button id="btn-concluir" class="principal" name="voltar" value="proxima">Concluir e ir para a próxima</button>
+    {% endif %}
+  </form>
+  {% if proxima %}<a class="botao" href="{{ url_for('aula', item_id=proxima) }}">Próxima</a>{% endif %}
+  {% if tem_quiz %}<a class="botao" href="{{ url_for('simulado', modo='aula', n=it.numero) }}">Simulado da aula {{ it.numero }}</a>{% endif %}
+  <span class="fraco">Duração {{ it.duracao_seg|tempo }} · assistido {{ it.assistido_seg|tempo }}</span>
+</div>
+
+<h2>Anotações</h2>
+<form method="post" action="{{ url_for('salvar_notas', item_id=it.id) }}">
+  <textarea name="notas" rows="8" placeholder="Resuma com suas palavras o que entendeu da aula.">{{ it.notas }}</textarea>
+  <button>Salvar anotações</button>
+</form>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let player, relogio = null, acumulado = 0;
+function enviar() {
+  if (acumulado < 1) return;
+  const seg = acumulado; acumulado = 0;
+  fetch("{{ url_for('api_assistido') }}", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({item_id: {{ it.id }}, seg: seg}), keepalive: true});
+}
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player("player", {
+    videoId: "{{ it.video_id }}", playerVars: {rel: 0},
+    events: {onStateChange: function (e) {
+      if (e.data === YT.PlayerState.PLAYING) {
+        if (!relogio) relogio = setInterval(function () {
+          acumulado += 1; if (acumulado >= 15) enviar(); }, 1000);
+      } else {
+        clearInterval(relogio); relogio = null; enviar();
+        if (e.data === YT.PlayerState.ENDED) {
+          const b = document.getElementById("btn-concluir");
+          if (b) { b.classList.add("pisca"); b.focus(); }
+        }
+      }
+    }}
+  });
+}
+window.addEventListener("pagehide", enviar);
+</script>
+{% endblock %}

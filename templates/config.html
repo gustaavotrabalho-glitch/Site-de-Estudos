@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Configuração</h1>
+<form method="post" class="cartao formulario">
+  <label>Horas de estudo por dia
+    <input name="horas_dia" type="number" step="0.25" min="0.25" max="16" value="{{ cfg.horas_dia }}">
+  </label>
+  <label>Fator de prática
+    <input name="fator" type="number" step="0.1" min="1" max="4" value="{{ cfg.fator }}">
+    <span class="fraco">Quanto tempo reservar por vídeo em relação à duração dele. 1,5 significa que um vídeo de 20 min ocupa 30 min do dia, contando pausas e digitação do código.</span>
+  </label>
+  <fieldset>
+    <legend>Dias de estudo</legend>
+    {% for n in range(7) %}
+    <label class="dia"><input type="checkbox" name="dias" value="{{ n }}" {{ 'checked' if n in cfg.dias }}> {{ DIAS_NOME[n] }}</label>
+    {% endfor %}
+  </fieldset>
+  <button class="principal">Salvar e recalcular</button>
+</form>
+{% endblock %}

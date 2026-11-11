@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('pensa', 110) }}<div><h1>Simulados</h1><p>Teste o que ficou das aulas.</p></div></div>
+<div class="cartao">
+  <a class="botao principal" href="{{ url_for('simulado', modo='geral') }}">Simulado geral (10 questões)</a>
+  <a class="botao" href="{{ url_for('simulado', modo='erros') }}">Caderno de erros ({{ erros }})</a>
+  <p class="fraco">O simulado geral sorteia entre as {{ disponiveis }} questões das aulas teóricas já concluídas. O banco de questões cobre o Curso de Python 3.</p>
+</div>
+
+<h2>Por aula</h2>
+<div class="cartao">
+  {% for n, feita in aulas %}
+  <a class="botao {{ '' if feita else 'apagado' }}" href="{{ url_for('simulado', modo='aula', n=n) }}">Aula {{ n }}</a>
+  {% endfor %}
+  <p class="fraco">Em cinza: aulas ainda não concluídas.</p>
+</div>
+
+{% if tentativas %}
+<h2>Últimas tentativas</h2>
+<table>
+  <tr><th>Data</th><th>Simulado</th><th>Acertos</th></tr>
+  {% for t in tentativas %}
+  <tr><td>{{ t.feita_em|dia }}</td><td>{{ t.escopo }}</td><td>{{ t.acertos }}/{{ t.total }} ({{ (100 * t.acertos / t.total)|round|int }}%)</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

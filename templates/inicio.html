@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="faixa">{{ boneco('festa' if not previsao else 'oi', 110) }}<div><h1>Hoje, {{ hoje|dia }}</h1><p>{% if do_dia %}{{ do_dia.itens|length }} vídeos na fila de hoje.{% elif previsao %}Carga de hoje cumprida.{% else %}Curso concluído.{% endif %}</p></div></div>
+
+<div class="grade4">
+  <div class="cartao num"><b>{{ (100 * feitos / total)|round|int if total else 0 }}%</b><span>{{ feitos }} de {{ total }} vídeos</span></div>
+  <div class="cartao num"><b>{{ sequencia }}</b><span>dias seguidos</span></div>
+  <div class="cartao num"><b>{{ assistido_hoje|tempo }}</b><span>assistido hoje</span></div>
+  <div class="cartao num"><b>{% if previsao %}{{ previsao.strftime('%d/%m') }}{% else %}Concluído{% endif %}</b><span>{% if previsao %}previsão de término ({{ dias_restantes }} dias de estudo){% else %}todo o conteúdo{% endif %}</span></div>
+</div>
+
+{% if revisoes %}
+<h2>Revisões de hoje</h2>
+<div class="cartao">
+  {% for r in revisoes %}
+  <a class="botao" href="{{ url_for('simulado', modo='aula', n=r.aula) }}">Revisar aula {{ r.aula }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>Para hoje {% if do_dia %}<small>{{ do_dia.seg|tempo }} previstos, carga de {{ cfg.horas_dia|round(1) }}h</small>{% endif %}</h2>
+<div class="cartao">
+{% if do_dia %}
+  <ol class="lista">
+  {% for it in do_dia.itens %}
+    <li><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
+        <span class="etq {{ it.tipo }}">{{ 'exercício' if it.tipo == 'exercicio' else 'aula' }}</span>
+        <span class="fraco">{{ it.duracao_seg|tempo }}</span></li>
+  {% endfor %}
+  </ol>
+{% elif previsao %}
+  <p>Nada pendente para hoje: a carga do dia já foi cumprida ou hoje não é dia de estudo.</p>
+{% else %}
+  <p>Você concluiu todos os vídeos.</p>
+{% endif %}
+{% if feitos_hoje %}
+  <p class="fraco">Concluídos hoje: {{ feitos_hoje|length }}</p>
+{% endif %}
+</div>
+
+<h2>Progresso por curso</h2>
+<div class="cartao">
+{% for c in cursos %}
+  {% set p = (100 * (c.feitos or 0) / c.total)|round|int if c.total else 0 %}
+  <div class="linha-barra">
+    <span>{{ c.nome }}</span>
+    <div class="barra"><i style="width:{{ p }}%"></i></div>
+    <span class="fraco">{{ c.feitos or 0 }}/{{ c.total }} · {{ c.dur_feita|tempo }} de {{ c.dur|tempo }}</span>
+  </div>
+{% endfor %}
+</div>
+
+{% if erros %}
+<p><a class="botao" href="{{ url_for('simulado', modo='erros') }}">Refazer {{ erros }} questões do caderno de erros</a></p>
+{% endif %}
+{% endblock %}
