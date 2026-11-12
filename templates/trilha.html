@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block titulo %}Trilha · Estudos{% endblock %}
+{% block conteudo %}
+{% set r = t.regras %}
+{% set m = mapa %}
+<div class="faixa">
+  {{ boneco('festa' if t.saldo.partida or t.saldo.saida else 'oi', 96) }}
+  <div>
+    <h1>Trilha de recompensas</h1>
+    <p>Estudar dá pontos, os pontos concluem níveis e cada nível libera lazer.</p>
+  </div>
+</div>
+
+<div class="trilha-pagina">
+
+  {# ---------- resumo: nível e lazer liberado ---------- #}
+  <div class="trilha-resumo">
+    <section class="cartao nivel-cartao">
+      <div class="nivel-topo">
+        <span class="nivel-selo"><small>nível</small><b>{{ t.nivel }}</b></span>
+        <div>
+          <b class="nivel-pontos"><span data-conta="{{ t.no_nivel }}">{{ t.no_nivel }}</span> de {{ r.pontos }} pontos</b>
+          <p class="fraco">Faltam {{ t.falta }} para concluir o nível {{ t.nivel }}.</p>
+        </div>
+      </div>
+      {{ barra(t.pct, 'alta', 'Progresso no nível') }}
+      <p class="fraco nivel-total">{{ t.pontos }} ponto{{ 's' if t.pontos != 1 }} no total · {{ t.feitos }} nível{{ 'is' if t.feitos != 1 else '' }} concluído{{ 's' if t.feitos != 1 }}</p>
+    </section>
+
+    <section class="cartao lazer">
+      <h3>Lazer liberado</h3>
+      {% if r.partidas %}
+      <div class="premio">
+        <span class="num-ic ic-cor">{{ ic('mira', 24) }}</span>
+        <div>
+          <b><span class="premio-saldo">{{ t.saldo.partida }}×</span> {{ r.premio1 }}</b>
+          <span class="fraco">ganhas {{ t.ganhos.partida }} · usadas {{ t.usados.partida }}</span>
+        </div>
+        <form method="post" action="{{ url_for('trilha_usar') }}">
+          <input type="hidden" name="tipo" value="partida">
+          <button class="botao pequeno principal" {{ 'disabled' if not t.saldo.partida }} title="Registrar que você aproveitou uma">Usar 1</button>
+        </form>
+      </div>
+      {% endif %}
+      {% if r.saida_cada %}
+      <div class="premio">
+        <span class="num-ic ic-amarelo">{{ ic('balao', 24) }}</span>
+        <div>
+          <b><span class="premio-saldo">{{ t.saldo.saida }}×</span> {{ r.premio2 }}</b>
+          <span class="fraco">ganhas {{ t.ganhos.saida }} · usadas {{ t.usados.saida }}</span>
+        </div>
+        <form method="post" action="{{ url_for('trilha_usar') }}">
+          <input type="hidden" name="tipo" value="saida">
+          <button class="botao pequeno principal" {{ 'disabled' if not t.saldo.saida }} title="Registrar que você aproveitou uma">Usar 1</button>
+        </form>
+      </div>
+      <p class="fraco proxima-saida">{{ ic('balao', 14) }}Próxima no nível {{ t.proxima_saida }}: {{ 'falta' if t.niveis_ate_saida == 1 else 'faltam' }} {{ t.niveis_ate_saida }} nível{{ 'is' if t.niveis_ate_saida != 1 else '' }}.</p>
+      {% endif %}
+      {% if not r.partidas and not r.saida_cada %}
+      <p class="fraco">Nenhum prêmio está ligado. Ligue nas regras abaixo.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ---------- mapa ---------- #}
+  <section class="cartao mapa-cartao">
+    <div class="mapa-topo">
+      <h3>Mapa</h3>
+      <span class="mapa-legenda-nos">
+        <span><i class="bola bola-feito"></i>feito</span>
+        <span><i class="bola bola-atual"></i>você</span>
+        <span><i class="bola bola-saida"></i>{{ r.premio2 if r.saida_cada else 'especial' }}</span>
+      </span>
+      <button type="button" class="botao pequeno" id="onde-estou">{{ ic('alvo', 16) }}Onde estou</button>
+    </div>
+    <div class="trilha-rolagem" id="trilha-rolagem" tabindex="0" aria-label="Mapa da trilha: role para ver os níveis">
+      <svg class="trilha-mapa" viewBox="0 0 {{ m.largura }} {{ m.altura }}" role="group" aria-label="Níveis da trilha">
+        <defs>
+          {# enfeites desenhados para o site, no traço do mascote #}
+          <symbol id="e-livros" viewBox="0 0 60 60"><rect class="e1" x="10" y="38" width="40" height="11" rx="3"/><rect class="e2" x="14" y="27" width="36" height="11" rx="3"/><rect class="e3" x="8" y="16" width="38" height="11" rx="3"/><path class="el" d="M16 43.5h10M20 32.5h8M14 21.5h9"/></symbol>
+          <symbol id="e-caneca" viewBox="0 0 60 60"><rect class="ep" x="14" y="26" width="26" height="24" rx="5"/><path class="el" d="M40 31h4a6 6 0 0 1 0 12h-4M22 20c-3-4 3-6 0-10M31 20c-3-4 3-6 0-10"/><path class="e1" d="M14 40h26v5a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5z"/></symbol>
+          <symbol id="e-planta" viewBox="0 0 60 60"><ellipse class="e2" cx="30" cy="25" rx="6" ry="14"/><ellipse class="e2" cx="19" cy="30" rx="5" ry="12" transform="rotate(-38 19 30)"/><ellipse class="e2" cx="41" cy="30" rx="5" ry="12" transform="rotate(38 41 30)"/><path class="e1" d="M17 40h26l-3 13H20z"/></symbol>
+          <symbol id="e-lapis" viewBox="0 0 60 60"><g transform="rotate(40 30 30)"><rect class="e3" x="24" y="8" width="12" height="34"/><path class="ep" d="M24 42l6 11 6-11z"/><rect class="e1" x="24" y="5" width="12" height="8" rx="2"/><path class="el" d="M28.5 49.5l1.5 3 1.5-3"/></g></symbol>
+          <symbol id="e-notebook" viewBox="0 0 60 60"><rect class="et" x="12" y="13" width="36" height="25" rx="3"/><path class="ea" d="M6 43h48l-4 7H10z"/><path class="elc" d="M24 21l-5 4.5 5 4.5M36 21l5 4.5-5 4.5M32 19l-4 13"/></symbol>
+          <symbol id="e-nuvem" viewBox="0 0 60 60"><path class="ep" d="M17 42a9 9 0 0 1 1-18 12 12 0 0 1 23-2 10 10 0 0 1 3 20z"/></symbol>
+          <symbol id="e-estrela" viewBox="0 0 60 60"><path class="e3" d="M30 8l6.5 13.5 14.8 2-10.8 10.3 2.6 14.7L30 41.5l-13.1 7 2.6-14.7L8.7 23.5l14.8-2z"/></symbol>
+          <symbol id="e-mira" viewBox="0 0 60 60"><circle class="ep" cx="30" cy="30" r="18"/><circle class="e1" cx="30" cy="30" r="7"/><path class="el" d="M30 5v12M30 43v12M5 30h12M43 30h12"/></symbol>
+          <symbol id="e-fone" viewBox="0 0 60 60"><path class="el" d="M12 36v-6a18 18 0 0 1 36 0v6"/><rect class="e1" x="7" y="32" width="11" height="17" rx="4"/><rect class="e1" x="42" y="32" width="11" height="17" rx="4"/><path class="el" d="M47 49v2a5 5 0 0 1-5 5h-7"/></symbol>
+          <symbol id="e-baloes" viewBox="0 0 60 60"><path class="el" d="M22 34c0 9 7 10 8 20M39 38c0 7-8 8-9 16"/><ellipse class="e1" cx="22" cy="21" rx="10" ry="13"/><ellipse class="e2" cx="39" cy="25" rx="10" ry="13"/></symbol>
+          {# marcas pequenas espalhadas pelo chão #}
+          <symbol id="e-tufo" viewBox="0 0 16 16"><path class="em" d="M3 13c0-4 1-6 2-8M8 13V3M13 13c0-4-1-6-2-8"/></symbol>
+          <symbol id="e-ponto" viewBox="0 0 16 16"><circle class="em" cx="8" cy="8" r="3"/></symbol>
+          <symbol id="e-mais" viewBox="0 0 16 16"><path class="em" d="M8 3v10M3 8h10"/></symbol>
+          <symbol id="e-bandeira" viewBox="0 0 60 60"><path class="el" d="M16 54V8"/><path class="e1" d="M16 10h30l-7 10 7 10H16z"/></symbol>
+          <symbol id="e-trofeu" viewBox="0 0 60 60"><path class="e3" d="M19 9h22v14a11 11 0 0 1-22 0z"/><path class="el" d="M19 14h-8c0 7 3 11 9 12M41 14h8c0 7-3 11-9 12M30 34v9"/><path class="e1" d="M21 43h18v8H21z"/></symbol>
+        </defs>
+
+        {# faixas de fundo: cada zona tem uma cor; a de baixo é desenhada por último, com a borda ondulada #}
+        {% for z in m.zonas|reverse %}
+        <path class="zona zona-{{ z.indice }}" d="M0 {{ z.y + 9 if z.y > 0 else -20 }}q50 -18 100 0t100 0 100 0 100 0V{{ z.y + z.h + 12 }}H0z"/>
+        {% endfor %}
+        {% for z in m.zonas %}
+        <text class="zona-nome" x="{{ m.largura - 14 if z.a_direita else 14 }}" y="{{ z.rotulo_y }}" text-anchor="{{ 'end' if z.a_direita else 'start' }}">{{ z.nome }}</text>
+        {% endfor %}
+
+        {% for c in m.marcas %}
+        <use class="marca-chao" href="#e-{{ c.tipo }}" x="{{ c.x - 8 }}" y="{{ c.y - 8 }}" width="16" height="16"/>
+        {% endfor %}
+        {% for e in m.enfeites %}
+        <use class="enfeite" href="#e-{{ e.tipo }}" x="{{ e.x }}" y="{{ e.y }}" width="{{ e.tam }}" height="{{ e.tam }}"/>
+        {% endfor %}
+
+        {# estrada: contorno, leito, trecho já percorrido e a linha tracejada do meio #}
+        <path class="estrada-borda" d="{{ m.caminho }}"/>
+        <path class="estrada" d="{{ m.caminho }}"/>
+        <path class="estrada-feita" d="{{ m.caminho_feito }}"/>
+        <path class="estrada-traco" d="{{ m.caminho }}"/>
+
+        <use class="enfeite" href="#e-bandeira" x="{{ m.largura / 2 - 62 }}" y="{{ m.altura - 104 }}" width="50" height="50"/>
+        <text class="marco" x="{{ m.largura / 2 + 8 }}" y="{{ m.altura - 30 }}">Largada</text>
+        <use class="enfeite" href="#e-trofeu" x="{{ m.largura / 2 - 30 }}" y="6" width="60" height="60"/>
+
+        {% for n in m.nos %}
+        <g class="no no-{{ n.estado }}{{ ' no-saida' if n.saida }}" tabindex="0" role="button"
+           data-nivel="{{ n.k }}" data-estado="{{ n.estado }}" data-premio="{{ n.premio }}"
+           data-data="{{ n.data|dia if n.data else '' }}" data-faltam="{{ n.faltam }}"
+           aria-label="Nível {{ n.k }}{% if n.estado == 'feito' %}, concluído{% elif n.estado == 'atual' %}, você está aqui{% else %}, faltam {{ n.faltam }} pontos{% endif %}{% if n.premio %}. Libera {{ n.premio }}{% endif %}">
+          <circle class="no-sombra" cx="{{ n.x }}" cy="{{ n.y + 5 }}" r="{{ n.raio }}"/>
+          <g class="no-corpo">
+            {% if n.estado == 'atual' %}
+            <circle class="no-pulso" cx="{{ n.x }}" cy="{{ n.y }}" r="{{ n.raio + 6 }}"/>
+            <circle class="no-anel-trilho" cx="{{ n.x }}" cy="{{ n.y }}" r="{{ n.raio + 7 }}"/>
+            <circle class="no-anel" cx="{{ n.x }}" cy="{{ n.y }}" r="{{ n.raio + 7 }}" pathLength="100"
+                    style="--p:{{ t.pct }}" transform="rotate(-90 {{ n.x }} {{ n.y }})"/>
+            {% endif %}
+            <circle class="no-base" cx="{{ n.x }}" cy="{{ n.y }}" r="{{ n.raio }}"/>
+            <text class="no-num" x="{{ n.x }}" y="{{ n.y + 7 }}" text-anchor="middle">{{ n.k }}</text>
+            {% if n.saida %}
+            <g class="no-selo" transform="translate({{ n.x + 21 }} {{ n.y - 23 }})">
+              <circle r="12"/>
+              <use class="ic" href="#i-balao" x="-8" y="-8" width="16" height="16"/>
+            </g>
+            {% endif %}
+          </g>
+        </g>
+        {% endfor %}
+
+        {# o mascote fica ao lado do nível atual, do lado em que sobra espaço #}
+        {% set mx = m.atual.x + 38 if m.lado == 1 else m.atual.x - 38 - 62 %}
+        {% set bx = [[mx - 20, 4]|max, m.largura - 106]|min %}
+        <g class="mascote-mapa" aria-hidden="true">
+          <g transform="translate({{ mx }} {{ m.atual.y - 58 }})">{{ boneco('oi', 62) }}</g>
+          <g class="fala" transform="translate({{ bx }} {{ m.atual.y - 88 }})">
+            <rect width="102" height="25" rx="12.5"/>
+            <text x="51" y="17" text-anchor="middle">Você está aqui</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  {# ---------- regras, pontos e histórico ---------- #}
+  <div class="trilha-detalhes">
+    <details class="painel recolhe" open>
+      <summary>{{ ic('info') }}Como ganho pontos</summary>
+      <table class="pontos-tabela">
+        <tbody>
+          <tr><td>{{ ic('play', 16) }}Vídeo concluído</td><td><b>{{ pts.minuto }}</b> por minuto de vídeo</td><td class="num-col">{{ t.por_origem.video }}</td></tr>
+          <tr><td>{{ ic('simulado', 16) }}Questão certa em simulado</td><td><b>{{ pts.acerto }}</b> cada</td><td class="num-col">{{ t.por_origem.simulado }}</td></tr>
+          <tr><td>{{ ic('atualizar', 16) }}Revisão espaçada feita</td><td><b>{{ pts.revisao }}</b> cada</td><td class="num-col">{{ t.por_origem.revisao }}</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="2">Seus pontos até agora</td><td class="num-col"><b>{{ t.pontos }}</b></td></tr></tfoot>
+      </table>
+      <p class="fraco">No simulado, vale o primeiro de cada tipo no dia: refazer o mesmo simulado no mesmo dia não soma de novo. Vídeo pulado não dá ponto, e desfazer uma conclusão tira os pontos dela.</p>
+    </details>
+
+    <details class="painel recolhe">
+      <summary>{{ ic('ajustes') }}Regras da trilha</summary>
+      <form method="post" action="{{ url_for('trilha_regras') }}" class="regras">
+        <div class="campo">
+          <label for="r-pontos">Pontos para concluir um nível</label>
+          <div class="em-linha"><input type="number" id="r-pontos" name="pontos" class="curto" min="10" max="600" step="5" value="{{ r.pontos }}" inputmode="numeric">
+            <span class="fraco">60 pontos = 1 hora de aula concluída</span></div>
+        </div>
+        <div class="campo">
+          <label for="r-premio1">Prêmio de cada nível</label>
+          <div class="em-linha">
+            <input type="number" id="r-partidas" name="partidas" class="curto" min="0" max="10" value="{{ r.partidas }}" inputmode="numeric" aria-label="Quantidade por nível">
+            <input type="text" id="r-premio1" name="premio1" maxlength="40" value="{{ r.premio1 }}" aria-label="Nome do prêmio de cada nível">
+          </div>
+          <p class="ajuda">Quantas você ganha a cada nível concluído. Zero desliga.</p>
+        </div>
+        <div class="campo">
+          <label for="r-premio2">Prêmio especial</label>
+          <div class="em-linha">
+            <span class="fraco">1 a cada</span>
+            <input type="number" id="r-saida" name="saida_cada" class="curto" min="0" max="100" value="{{ r.saida_cada }}" inputmode="numeric" aria-label="A cada quantos níveis">
+            <span class="fraco">níveis</span>
+            <input type="text" id="r-premio2" name="premio2" maxlength="40" value="{{ r.premio2 }}" aria-label="Nome do prêmio especial">
+          </div>
+          <p class="ajuda">Zero desliga. Mudar as regras recalcula os níveis e os prêmios ganhos; o que você já usou continua registrado.</p>
+        </div>
+        <button class="botao principal pequeno">{{ ic('check', 16) }}Salvar regras</button>
+      </form>
+    </details>
+
+    <details class="painel recolhe"{{ ' open' if usos }}>
+      <summary>{{ ic('relogio') }}Lazer já usado <span class="conta">{{ usos|length }}</span></summary>
+      {% if usos %}
+      <ul class="usos">
+        {% for u in usos %}
+        <li>
+          <span class="num-ic {{ 'ic-cor' if u.tipo == 'partida' else 'ic-amarelo' }}">{{ ic('mira' if u.tipo == 'partida' else 'balao', 16) }}</span>
+          <span><b>{{ r.premio1 if u.tipo == 'partida' else r.premio2 }}</b><span class="fraco">{{ u.quando|dia }}</span></span>
+          <form method="post" action="{{ url_for('trilha_desfazer', uso_id=u.id) }}"><button class="botao pequeno fantasma" title="Devolver ao saldo">Desfazer</button></form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="fraco">Nada usado ainda. Quando jogar ou sair, toque em “Usar 1” para descontar do saldo.</p>
+      {% endif %}
+    </details>
+  </div>
+</div>
+
+<dialog id="no-detalhe" class="dialogo" aria-labelledby="no-titulo">
+  <h3 id="no-titulo">Nível</h3>
+  <p id="no-estado"></p>
+  <p id="no-premio" class="no-premio-texto"></p>
+  <div class="dialogo-acoes"><button type="button" class="botao principal" data-fecha>Fechar</button></div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ est('trilha.js') }}" defer></script>{% endblock %}

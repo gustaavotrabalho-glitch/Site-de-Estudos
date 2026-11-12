@@ -1,27 +1,80 @@
 {% extends "base.html" %}
+{% block titulo %}Simulados · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('pensa', 110) }}<div><h1>Simulados</h1><p>Teste o que ficou das aulas.</p></div></div>
-<div class="cartao">
-  <a class="botao principal" href="{{ url_for('simulado', modo='geral') }}">Simulado geral (10 questões)</a>
-  <a class="botao" href="{{ url_for('simulado', modo='erros') }}">Caderno de erros ({{ erros }})</a>
-  <p class="fraco">O simulado geral sorteia entre as {{ disponiveis }} questões das aulas teóricas já concluídas. O banco de questões cobre o Curso de Python 3.</p>
+<div class="faixa">
+  {{ boneco('pensa', 96) }}
+  <div>
+    <h1>Simulados</h1>
+    <p>Teste o que ficou das aulas. As erradas vão para o caderno de erros.</p>
+  </div>
 </div>
 
-<h2>Por aula</h2>
-<div class="cartao">
-  {% for n, feita in aulas %}
-  <a class="botao {{ '' if feita else 'apagado' }}" href="{{ url_for('simulado', modo='aula', n=n) }}">Aula {{ n }}</a>
-  {% endfor %}
-  <p class="fraco">Em cinza: aulas ainda não concluídas.</p>
+{% if revisoes %}
+<section class="cartao revisoes-topo">
+  <h3>{{ ic('atualizar') }}Revisões para hoje</h3>
+  <div class="botoes">
+    {% for r in revisoes %}
+    <a class="botao principal" href="{{ url_for('simulado', modo='aula', n=r.aula) }}">Revisar a aula {{ r.aula }}</a>
+    {% endfor %}
+  </div>
+  <p class="fraco">A revisão espaçada reapresenta cada aula 1, 7 e 30 dias depois de concluída.</p>
+</section>
+{% endif %}
+
+<div class="grade-2">
+  <a class="cartao opcao-simulado{{ ' inativa' if not disponiveis }}" href="{{ url_for('simulado', modo='geral') }}">
+    <span class="num-ic ic-cor grande">{{ ic('simulado', 28) }}</span>
+    <span>
+      <b>Simulado geral</b>
+      <span class="fraco">{% if disponiveis %}10 questões sorteadas entre as {{ disponiveis }} das aulas que você já concluiu.{% else %}Conclua uma aula teórica com questões para liberar.{% endif %}</span>
+    </span>
+    {{ ic('seta-dir') }}
+  </a>
+  <a class="cartao opcao-simulado{{ ' inativa' if not erros }}" href="{{ url_for('simulado', modo='erros') }}">
+    <span class="num-ic ic-erro grande">{{ ic('x-circulo', 28) }}</span>
+    <span>
+      <b>Caderno de erros</b>
+      <span class="fraco">{% if erros %}{{ erros }} quest{{ 'ões' if erros != 1 else 'ão' }} que você errou da última vez.{% else %}Vazio: nenhuma questão errada por enquanto.{% endif %}</span>
+    </span>
+    {{ ic('seta-dir') }}
+  </a>
 </div>
+
+<h2>Por aula <small>{{ total_questoes }} questões no total</small></h2>
+<div class="grade-aulas">
+  {% for a in aulas %}
+  <a class="painel aula-quiz{{ ' pendente' if not a.feita }}" href="{{ url_for('simulado', modo='aula', n=a.n) }}">
+    <b>Aula {{ a.n }}</b>
+    <span class="fraco">{{ a.questoes }} quest{{ 'ões' if a.questoes != 1 else 'ão' }}</span>
+    {% if a.pct is not none %}
+    <span class="chip chip-{{ 'ok' if a.pct >= 70 else 'erro' }}">{{ a.pct }}% de acerto</span>
+    {% elif a.feita %}
+    <span class="chip">ainda não feito</span>
+    {% else %}
+    <span class="chip chip-neutro">aula pendente</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+<p class="fraco">Dá para fazer o simulado de uma aula pendente (contorno tracejado); a marca é só para você saber que ainda não assistiu.</p>
 
 {% if tentativas %}
 <h2>Últimas tentativas</h2>
-<table>
-  <tr><th>Data</th><th>Simulado</th><th>Acertos</th></tr>
-  {% for t in tentativas %}
-  <tr><td>{{ t.feita_em|dia }}</td><td>{{ t.escopo }}</td><td>{{ t.acertos }}/{{ t.total }} ({{ (100 * t.acertos / t.total)|round|int }}%)</td></tr>
-  {% endfor %}
-</table>
+<div class="painel tabela-rola">
+  <table>
+    <thead><tr><th>Data</th><th>Simulado</th><th>Acertos</th><th><span class="sr">Detalhes</span></th></tr></thead>
+    <tbody>
+    {% for t in tentativas %}
+    {% set p = (100 * t.acertos / t.total)|round|int if t.total else 0 %}
+    <tr>
+      <td>{{ t.feita_em|dia }}</td>
+      <td>{{ t.escopo }}</td>
+      <td><span class="chip chip-{{ 'ok' if p >= 70 else 'erro' }}">{{ t.acertos }}/{{ t.total }} · {{ p }}%</span></td>
+      <td><a href="{{ url_for('resultado', tid=t.id) }}">ver</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
 {% endblock %}

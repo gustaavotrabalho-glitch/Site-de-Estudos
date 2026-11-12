@@ -1,20 +1,136 @@
 {% extends "base.html" %}
+{% block titulo %}Configuração · Estudos{% endblock %}
 {% block conteudo %}
-<h1>Configuração</h1>
-<form method="post" class="cartao formulario">
-  <label>Horas de estudo por dia
-    <input name="horas_dia" type="number" step="0.25" min="0.25" max="16" value="{{ cfg.horas_dia }}">
-  </label>
-  <label>Fator de prática
-    <input name="fator" type="number" step="0.1" min="1" max="4" value="{{ cfg.fator }}">
-    <span class="fraco">Quanto tempo reservar por vídeo em relação à duração dele. 1,5 significa que um vídeo de 20 min ocupa 30 min do dia, contando pausas e digitação do código.</span>
-  </label>
-  <fieldset>
-    <legend>Dias de estudo</legend>
-    {% for n in range(7) %}
-    <label class="dia"><input type="checkbox" name="dias" value="{{ n }}" {{ 'checked' if n in cfg.dias }}> {{ DIAS_NOME[n] }}</label>
-    {% endfor %}
-  </fieldset>
-  <button class="principal">Salvar e recalcular</button>
+<div class="faixa">
+  {{ boneco('pensa', 96) }}
+  <div>
+    <h1>Configuração</h1>
+    <p>Ajuste o ritmo e veja na hora quando o curso termina.</p>
+  </div>
+</div>
+
+<form method="post" class="config" id="form-config" data-previsao="{{ url_for('api_previsao') }}">
+  <section class="cartao">
+    <h2>Ritmo de estudo</h2>
+
+    <div class="campo">
+      <label for="horas_dia">Horas de estudo por dia</label>
+      <div class="deslizante">
+        <input type="range" min="0.5" max="12" step="0.25" value="{{ cfg.horas_dia }}" data-par="horas_dia" aria-label="Horas de estudo por dia">
+        <span class="valor"><input type="number" name="horas_dia" id="horas_dia" step="0.25" min="0.25" max="16" value="{{ cfg.horas_dia }}" inputmode="decimal"> h</span>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="fator">Fator de prática</label>
+      <div class="deslizante">
+        <input type="range" min="1" max="3" step="0.1" value="{{ cfg.fator_manual }}" data-par="fator" aria-label="Fator de prática">
+        <span class="valor"><input type="number" name="fator" id="fator" step="0.1" min="1" max="4" value="{{ cfg.fator_manual }}" inputmode="decimal"> ×</span>
+      </div>
+      <p class="ajuda">Quanto tempo reservar por vídeo em relação à duração dele. Com 1,5, um vídeo de 20 min ocupa 30 min do dia, contando pausas e a digitação do código.</p>
+      <label class="interruptor">
+        <input type="checkbox" name="fator_auto" value="1" {{ 'checked' if cfg.fator_auto }}>
+        <span class="trilho" aria-hidden="true"></span>
+        <span>Ajustar sozinho pelo meu ritmo real</span>
+      </label>
+      <p class="ajuda">
+        {% if cfg.fator_medido %}
+        Seu ritmo medido nas últimas {{ cfg.fator_medido[1] }} aula{{ 's' if cfg.fator_medido[1] != 1 }}: <b>{{ cfg.fator_medido[0]|num }}×</b>.
+        {% if cfg.fator_medido[1] < min_amostras %}O ajuste automático começa a valer com {{ min_amostras }} aulas medidas.{% endif %}
+        {% else %}
+        Ainda não há medições. O site mede o tempo entre abrir e concluir cada aula e, com {{ min_amostras }} aulas medidas, passa a usar o seu ritmo no lugar do número acima.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="campo">
+      <span class="rotulo" id="rot-dias">Dias de estudo</span>
+      <div class="dias" role="group" aria-labelledby="rot-dias">
+        {% for n in range(7) %}
+        <label class="dia-botao"><input type="checkbox" name="dias" value="{{ n }}" {{ 'checked' if n in cfg.dias }}><span>{{ DIAS_NOME[n] }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="meta_data">Quero terminar até <span class="fraco">(opcional)</span></label>
+      <div class="em-linha">
+        <input type="date" name="meta_data" id="meta_data" class="curto-data" min="{{ hoje.isoformat() }}" value="{{ cfg.meta_data.isoformat() if cfg.meta_data else '' }}">
+        <button type="button" class="botao pequeno fantasma" id="limpar-meta">Sem meta</button>
+      </div>
+    </div>
+
+    <div class="previa" id="previa" aria-live="polite">
+      {{ ic('calendario', 22) }}
+      <div>
+        <p id="previa-fim">{% if plano %}Com isso você termina em <b>{{ plano[-1].dia|dia }}/{{ plano[-1].dia.year }}</b>, em {{ plano|length }} dia{{ 's' if plano|length != 1 }} de estudo.{% else %}Não há vídeos pendentes.{% endif %}</p>
+        <p id="previa-meta" class="fraco">{% if meta %}{% if meta.estado == 'atrasado' %}São {{ meta.dias }} dia{{ 's' if meta.dias != 1 }} depois da meta.{% if meta.horas %} Para chegar a tempo: {{ meta.horas|num }} h por dia.{% endif %}{% elif meta.estado == 'adiantado' %}São {{ meta.dias }} dia{{ 's' if meta.dias != 1 }} antes da meta.{% else %}Exatamente no dia da meta.{% endif %}{% endif %}</p>
+        <button type="button" class="botao pequeno" id="usar-horas" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Simulados</h2>
+    <label class="interruptor">
+      <input type="checkbox" name="quiz_na_hora" value="1" {{ 'checked' if cfg.quiz_na_hora }}>
+      <span class="trilho" aria-hidden="true"></span>
+      <span>Corrigir cada questão na hora</span>
+    </label>
+    <p class="ajuda">Ligado: depois de responder, você já vê se acertou e a explicação. Desligado: a correção só aparece no final, como numa prova.</p>
+  </section>
+
+  <section class="cartao" id="lembretes" data-chave="{{ url_for('api_push_chave') }}" data-inscrever="{{ url_for('api_push_inscrever') }}"
+           data-cancelar="{{ url_for('api_push_cancelar') }}" data-teste="{{ url_for('api_push_teste') }}" data-sw="{{ url_for('servico') }}">
+    <h2>Lembrete diário</h2>
+    {% if push_disponivel %}
+    <div class="campo">
+      <label for="lembrete_hora">Avisar todo dia às <span class="fraco">(deixe vazio para não avisar)</span></label>
+      <input type="time" name="lembrete_hora" id="lembrete_hora" class="curto-data" value="{{ cfg.lembrete_hora }}">
+      <p class="ajuda">A notificação diz quantos vídeos e revisões há para o dia. Só é enviada quando há algo a fazer.</p>
+    </div>
+    <div class="acoes">
+      <button type="button" class="botao pequeno" id="push-ativar">{{ ic('sino', 16) }}Ativar neste aparelho</button>
+      <button type="button" class="botao pequeno fantasma" id="push-testar" hidden>Enviar um teste</button>
+      <button type="button" class="botao pequeno fantasma" id="push-desativar" hidden>Desativar neste aparelho</button>
+    </div>
+    <p class="ajuda" id="push-estado">{{ inscritos }} aparelho{{ 's' if inscritos != 1 }} com lembrete ativado.</p>
+    <p class="ajuda">No iPhone e no iPad, as notificações só funcionam depois de instalar o site como aplicativo (veja abaixo) e abrir por ele.</p>
+    {% else %}
+    <p class="ajuda">Os lembretes não estão disponíveis nesta instalação.</p>
+    {% endif %}
+  </section>
+
+  <div class="config-salvar">
+    <button class="botao principal grande">{{ ic('check') }}Salvar</button>
+  </div>
 </form>
+
+<section class="cartao">
+  <h2>Aparência</h2>
+  <div class="alterna" role="group" aria-label="Tema">
+    <button type="button" data-tema="auto">Automático</button>
+    <button type="button" data-tema="claro">{{ ic('sol', 16) }}Claro</button>
+    <button type="button" data-tema="escuro">{{ ic('lua', 16) }}Escuro</button>
+  </div>
+  <p class="ajuda">Automático acompanha o tema do aparelho. A escolha vale só para este aparelho.</p>
+</section>
+
+<section class="cartao">
+  <h2>{{ ic('celular') }}Usar como aplicativo</h2>
+  <p>Dá para colocar o site na tela inicial do celular ou do tablet. Ele abre em tela cheia, como um aplicativo.</p>
+  <ul class="passos">
+    <li><b>iPhone e iPad (Safari):</b> toque em Compartilhar e depois em “Adicionar à Tela de Início”.</li>
+    <li><b>Android (Chrome):</b> abra o menu de três pontos e toque em “Adicionar à tela inicial” ou “Instalar aplicativo”.</li>
+    <li><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar, no fim da barra de endereço.</li>
+  </ul>
+</section>
+
+<section class="cartao">
+  <h2>Backup</h2>
+  <p>Baixe um arquivo com todo o seu progresso ou restaure um backup na página de cursos.</p>
+  <p><a class="botao" href="{{ url_for('cursos_exportar') }}">{{ ic('baixar') }}Baixar backup</a>
+     <a class="botao fantasma" href="{{ url_for('cursos') }}#backup">Restaurar um backup</a></p>
+</section>
 {% endblock %}
+{% block scripts %}<script src="{{ est('config.js') }}" defer></script>{% endblock %}

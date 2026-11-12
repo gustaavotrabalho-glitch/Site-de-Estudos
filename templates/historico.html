@@ -1,55 +1,145 @@
 {% extends "base.html" %}
+{% block titulo %}Histórico · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('le', 110) }}<div><h1>Histórico</h1><p>Sua evolução dia a dia.</p></div></div>
-<div class="grade4">
-  <div class="cartao num"><b>{{ sequencia }}</b><span>dias seguidos</span></div>
-  <div class="cartao num"><b>{{ total_assistido|tempo }}</b><span>assistido no total</span></div>
+{% set pct_acertos = (100 * s.acertos / s.questoes)|round|int if s.questoes else none %}
+<div class="faixa">
+  {{ boneco('le', 96) }}
+  <div>
+    <h1>Histórico</h1>
+    <p>Sua evolução dia a dia.</p>
+  </div>
 </div>
 
-<h2>Últimos 30 dias <small>vídeos concluídos por dia</small></h2>
-<div class="cartao grafico">
-  {% for d in dias %}
-  <div class="col" title="{{ d.dia|dia }}: {{ d.n }} vídeos, {{ d.assistido|tempo }} assistidos">
-    <span>{{ d.n if d.n else '' }}</span>
-    <i style="height:{{ (100 * d.n / maior)|round|int }}%"></i>
-    <em>{{ d.dia.strftime('%d') }}</em>
+<div class="grade-num">
+  <div class="cartao num">
+    <span class="num-ic ic-amarelo">{{ ic('chama', 24) }}</span>
+    <div><b data-conta="{{ s.seq_atual }}">{{ s.seq_atual }}</b><span>dia{{ 's' if s.seq_atual != 1 }} seguido{{ 's' if s.seq_atual != 1 }} · recorde {{ s.seq_maior }}</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-verde">{{ ic('relogio', 24) }}</span>
+    <div><b>{{ s.assistido|tempo }}</b><span>de vídeo assistido</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-cor">{{ ic('check', 24) }}</span>
+    <div><b data-conta="{{ s.feitos }}">{{ s.feitos }}</b><span>vídeos concluídos de {{ s.total }}</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-verde">{{ ic('alvo', 24) }}</span>
+    <div><b>{% if pct_acertos is not none %}{{ pct_acertos }}%{% else %}–{% endif %}</b><span>{% if s.tentativas %}de acerto em {{ s.tentativas }} simulado{{ 's' if s.tentativas != 1 }}{% else %}nenhum simulado ainda{% endif %}</span></div>
+  </div>
+</div>
+
+<h2>Constância <small>um quadrado por dia, nas últimas {{ mapa|length }} semanas</small></h2>
+<section class="cartao constancia">
+  <div class="mapa-rola">
+    <div class="mapa" role="img" aria-label="Calendário de constância dos estudos" style="--semanas:{{ mapa|length }}">
+      <div class="mapa-dias" aria-hidden="true"><span>Seg</span><span></span><span>Qua</span><span></span><span>Sex</span><span></span><span>Dom</span></div>
+      {% for col in mapa %}
+      <div class="mapa-col">
+        <span class="mapa-mes">{{ col.mes }}</span>
+        {% for d in col.dias %}
+        <i class="q{{ d.nivel }}{{ ' futuro' if d.futuro }}{{ ' e-hoje' if d.dia == hoje }}"
+           {% if not d.futuro %}data-dica="{{ d.dia|dia }}: {{ d.n }} vídeo{{ 's' if d.n != 1 }}{% if d.seg %} · {{ d.seg|tempo }} assistidos{% endif %}" tabindex="0"{% endif %}></i>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <p class="mapa-legenda fraco">menos <i class="q0"></i><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i> mais</p>
+</section>
+
+<div class="duas iguais">
+  <div>
+    <h2>Últimos 30 dias</h2>
+    <section class="cartao grafico-caixa">
+      <div class="alterna" role="group" aria-label="O que mostrar no gráfico">
+        <button type="button" class="ligado" data-grafico="n" aria-pressed="true">Vídeos</button>
+        <button type="button" data-grafico="seg" aria-pressed="false">Horas</button>
+      </div>
+      <div class="grafico" id="grafico">
+        {% for d in dias %}
+        <div class="col{{ ' e-hoje' if d.dia == hoje }}"
+             data-n="{{ d.n }}" data-seg="{{ d.assistido }}"
+             data-alt-n="{{ (100 * d.n / maior_n)|round|int }}" data-alt-seg="{{ (100 * d.assistido / maior_seg)|round|int }}"
+             data-rot-seg="{{ d.assistido|tempo if d.assistido else '' }}"
+             data-dica="{{ d.dia|dia }}: {{ d.n }} vídeo{{ 's' if d.n != 1 }} · {{ d.assistido|tempo }} assistidos" tabindex="0">
+          <span class="col-valor">{{ d.n if d.n else '' }}</span>
+          <i style="height:{{ (100 * d.n / maior_n)|round|int }}%;--i:{{ loop.index0 }}"></i>
+          <em>{{ d.dia.strftime('%d') }}</em>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <div>
+    <h2>Acertos por aula</h2>
+    <section class="cartao">
+      {% if desempenho %}
+      {% for aula_n, v in desempenho %}
+      {% set p = (100 * v[0] / v[1])|round|int %}
+      <div class="linha-barra">
+        <span>Aula {{ aula_n }}</span>
+        {{ barra(p, 'ruim' if p < 70 else '') }}
+        <span class="fraco">{{ v[0] }}/{{ v[1] }} · {{ p }}%</span>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="fraco">Faça um simulado para ver aqui em quais aulas você acerta mais.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<h2>Conquistas <small>{{ conquistas|selectattr('feita')|list|length }} de {{ conquistas|length }}</small></h2>
+<div class="grade-conquistas">
+  {% for c in conquistas %}
+  <div class="painel conquista{{ ' obtida' if c.feita }}">
+    <span class="conquista-ic">{{ ic(c.icone if c.feita else 'cadeado', 24) }}</span>
+    <b>{{ c.nome }}</b>
+    <span class="fraco">{{ c.descricao }}</span>
+    {% if c.feita %}
+    <span class="chip chip-ok">{{ ic('check', 12) }}{{ c.obtida_em|dia if c.obtida_em else 'obtida' }}</span>
+    {% else %}
+    {{ barra((100 * c.valor / c.alvo)|round|int, 'fina') }}
+    <span class="fraco">{{ c.valor }} de {{ c.alvo }}</span>
+    {% endif %}
   </div>
   {% endfor %}
 </div>
 
-{% if desempenho %}
-<h2>Acertos por aula</h2>
-<div class="cartao">
-  {% for aula_n, v in desempenho %}
-  {% set p = (100 * v[0] / v[1])|round|int %}
-  <div class="linha-barra">
-    <span>Aula {{ aula_n }}</span>
-    <div class="barra {{ 'ruim' if p < 70 else '' }}"><i style="width:{{ p }}%"></i></div>
-    <span class="fraco">{{ v[0] }}/{{ v[1] }} ({{ p }}%)</span>
+<div class="duas iguais">
+  <div>
+    <h2>Simulados</h2>
+    {% if tentativas %}
+    <div class="painel tabela-rola">
+      <table>
+        <thead><tr><th>Data</th><th>Simulado</th><th>Acertos</th><th><span class="sr">Detalhes</span></th></tr></thead>
+        <tbody>
+        {% for t in tentativas %}
+        {% set p = (100 * t.acertos / t.total)|round|int if t.total else 0 %}
+        <tr>
+          <td>{{ t.feita_em|dia }}</td>
+          <td>{{ t.escopo }}</td>
+          <td><span class="chip chip-{{ 'ok' if p >= 70 else 'erro' }}">{{ t.acertos }}/{{ t.total }} · {{ p }}%</span></td>
+          <td><a href="{{ url_for('resultado', tid=t.id) }}">ver</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="painel vazio"><p>Nenhum simulado feito ainda.</p></div>
+    {% endif %}
   </div>
-  {% endfor %}
+  <div>
+    <h2>Vídeos concluídos <small>os 40 mais recentes</small></h2>
+    {% if concluidos %}
+    <div class="painel lista-linhas compacta rolagem">
+      {% for it in concluidos %}{{ linha(it, mini=false, nome_vt=false, mostra_data=true) }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="painel vazio"><p>Nenhum vídeo concluído ainda.</p></div>
+    {% endif %}
+  </div>
 </div>
-{% endif %}
-
-{% if tentativas %}
-<h2>Simulados</h2>
-<table>
-  <tr><th>Data</th><th>Simulado</th><th>Acertos</th></tr>
-  {% for t in tentativas %}
-  <tr><td>{{ t.feita_em|dia }}</td><td>{{ t.escopo }}</td><td>{{ t.acertos }}/{{ t.total }} ({{ (100 * t.acertos / t.total)|round|int }}%)</td></tr>
-  {% endfor %}
-</table>
-{% endif %}
-
-<h2>Vídeos concluídos</h2>
-{% if concluidos %}
-<table>
-  <tr><th>Data</th><th>Vídeo</th><th>Duração</th></tr>
-  {% for it in concluidos %}
-  <tr><td>{{ it.concluido_em|dia }}</td><td><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a></td><td>{{ it.duracao_seg|tempo }}</td></tr>
-  {% endfor %}
-</table>
-{% else %}
-<div class="cartao"><p>Nenhum vídeo concluído ainda.</p></div>
-{% endif %}
 {% endblock %}

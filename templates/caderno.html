@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Caderno · Estudos{% endblock %}
+{% block conteudo %}
+<div class="faixa">
+  {{ boneco('le', 96) }}
+  <div>
+    <h1>Caderno</h1>
+    <p>Suas anotações, seus códigos e as aulas marcadas com dúvida.</p>
+  </div>
+</div>
+
+{% if itens %}
+<div class="caderno-barra">
+  <label class="busca">
+    {{ ic('busca') }}
+    <input type="search" id="busca-caderno" placeholder="Procurar nas anotações e nos códigos" aria-label="Procurar nas anotações e nos códigos" autocomplete="off" data-filtra=".nota" data-vazio="#busca-vazia">
+  </label>
+  <div class="alterna" role="group" aria-label="Filtrar o caderno">
+    <button type="button" class="ligado" data-filtro-nota="" aria-pressed="true">Tudo <span class="conta">{{ itens|length }}</span></button>
+    <button type="button" data-filtro-nota="duvida" aria-pressed="false">{{ ic('duvida', 14) }}Com dúvida <span class="conta">{{ itens|selectattr('duvida')|list|length }}</span></button>
+    <button type="button" data-filtro-nota="codigo" aria-pressed="false">{{ ic('codigo', 14) }}Com código</button>
+  </div>
+  <a class="botao pequeno" href="{{ url_for('caderno_exportar') }}">{{ ic('baixar', 16) }}Exportar</a>
+</div>
+<p class="painel vazio" id="busca-vazia" hidden>Nada encontrado com esse texto ou filtro.</p>
+
+{% for it in itens %}
+<article class="cartao nota{{ ' com-duvida' if it.duvida }}{{ ' com-codigo' if it.codigo|trim }}"
+         data-busca="{{ (it.titulo ~ ' ' ~ it.notas ~ ' ' ~ it.codigo)|busca }}">
+  <header class="nota-topo">
+    <a class="mini" href="{{ url_for('aula', item_id=it.id) }}" style="view-transition-name:v{{ it.id }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ capa(it.video_id) }}" alt="" loading="lazy" decoding="async" width="160" height="90">
+    </a>
+    <div>
+      <h3><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a></h3>
+      <p class="linha-meta">
+        {{ etq(it.tipo) }}
+        <span>{{ it.curso }}</span>
+        {% if it.concluido_em %}<span>concluída {{ it.concluido_em|dia }}</span>{% endif %}
+        {% if it.duvida %}<span class="chip chip-atencao">{{ ic('duvida', 12) }}com dúvida</span>{% endif %}
+      </p>
+    </div>
+  </header>
+  {% if it.notas|trim %}<div class="nota-texto pre">{{ it.notas|trim|momentos(it.id) }}</div>{% endif %}
+  {% if it.codigo|trim %}<pre class="nota-codigo"><code>{{ it.codigo|trim }}</code></pre>{% endif %}
+  {% if not it.notas|trim and not it.codigo|trim %}<p class="fraco">Sem anotações. Marcada para rever.</p>{% endif %}
+</article>
+{% endfor %}
+
+{% else %}
+<div class="cartao vazio">
+  {{ boneco('dorme', 110) }}
+  <h2>O caderno está em branco</h2>
+  <p>Escreva anotações ou guarde o seu código na página de uma aula. Tudo aparece aqui, com busca.</p>
+  <p><a class="botao principal" href="{{ url_for('inicio') }}">{{ ic('play') }}Ir para as aulas de hoje</a></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,59 +1,143 @@
 {% extends "base.html" %}
-{% block titulo %}{{ it.titulo }}{% endblock %}
+{% block titulo %}{{ it.titulo }} · Estudos{% endblock %}
 {% block conteudo %}
-<p class="fraco">{{ it.curso }}</p>
-<h1>{{ it.titulo }}</h1>
+{% set n_pendentes = fila|rejectattr('feito')|list|length %}
+<div class="aula" id="aula"
+     data-id="{{ it.id }}" data-video="{{ it.video_id }}" data-inicio="{{ inicio_seg }}"
+     data-duracao="{{ it.duracao_seg or 0 }}" data-concluida="{{ 1 if it.concluido_em else 0 }}"
+     data-url-assistido="{{ url_for('api_assistido') }}" data-url-salvar="{{ url_for('api_aula', item_id=it.id) }}"
+     data-pyodide="https://cdn.jsdelivr.net/pyodide/v314.0.7/full/">
 
-<div class="video"><div id="player"></div></div>
+  <div class="aula-principal">
+    <p class="trilha">
+      <a href="{{ url_for('cursos') }}">{{ it.curso }}</a>
+      <span aria-hidden="true">·</span>
+      {% if pos_fila %}<span>{{ pos_fila }} de {{ fila|length }} hoje</span>{% else %}<span>vídeo {{ pos_curso }} de {{ total_curso }}</span>{% endif %}
+    </p>
+    <h1>{{ it.titulo }}</h1>
 
-<div class="acoes">
-  {% if anterior %}<a class="botao" href="{{ url_for('aula', item_id=anterior) }}">Anterior</a>{% endif %}
-  <form method="post" action="{{ url_for('concluir', item_id=it.id) }}">
-    <input type="hidden" name="proxima" value="{{ proxima or '' }}">
-    {% if it.concluido_em %}
-      <button>Concluída em {{ it.concluido_em|dia }} (desfazer)</button>
-    {% else %}
-      <button id="btn-concluir" class="principal" name="voltar" value="proxima">Concluir e ir para a próxima</button>
-    {% endif %}
-  </form>
-  {% if proxima %}<a class="botao" href="{{ url_for('aula', item_id=proxima) }}">Próxima</a>{% endif %}
-  {% if tem_quiz %}<a class="botao" href="{{ url_for('simulado', modo='aula', n=it.numero) }}">Simulado da aula {{ it.numero }}</a>{% endif %}
-  <span class="fraco">Duração {{ it.duracao_seg|tempo }} · assistido {{ it.assistido_seg|tempo }}</span>
+    <div class="video" id="video" style="view-transition-name:v{{ it.id }}">
+      <img class="video-capa" src="{{ capa(it.video_id, 'sd') }}" alt="">
+      <div id="player"></div>
+    </div>
+
+    <div class="aula-estado">
+      {{ etq(it.tipo) }}
+      <span class="chip">{{ ic('relogio', 14) }}{{ it.duracao_seg|tempo }}</span>
+      <span class="chip" title="Tempo de vídeo que você já assistiu">assistido {{ it.assistido_seg|tempo }}</span>
+      {% if it.concluido_em %}<span class="chip chip-ok">{{ ic('check', 14) }}Concluída em {{ it.concluido_em|dia }}</span>{% endif %}
+      {% if it.pulado %}<span class="chip chip-atencao">{{ ic('pular', 12) }}Pulado: fora do cronograma</span>{% endif %}
+      {% if inicio_seg > 0 %}
+      <span class="chip chip-atencao" id="chip-retoma">{{ ic('play', 12) }}Continua de {{ inicio_seg|relogio }}</span>
+      <a class="fraco" href="{{ url_for('aula', item_id=it.id, t=0) }}">recomeçar do início</a>
+      {% endif %}
+    </div>
+
+    <div class="aula-acoes">
+      {% if anterior %}
+      <a class="botao" href="{{ url_for('aula', item_id=anterior) }}" rel="prev" id="btn-anterior" title="Anterior (P)">{{ ic('seta-esq') }}<span class="rotulo">Anterior</span></a>
+      {% endif %}
+      {% if it.concluido_em %}
+        {% if proxima_pend or proxima %}
+        <a class="botao principal grande acao-principal" href="{{ url_for('aula', item_id=proxima_pend or proxima) }}" rel="next" id="btn-proxima" title="Próxima (N)">{{ 'Ir para a próxima pendente' if proxima_pend else 'Ir para a próxima' }}{{ ic('seta-dir') }}</a>
+        {% else %}
+        <a class="botao principal grande acao-principal" href="{{ url_for('inicio') }}">{{ ic('casa') }}Voltar para Hoje</a>
+        {% endif %}
+      {% else %}
+      <form method="post" action="{{ url_for('concluir', item_id=it.id) }}" class="acao-principal" data-carregando="Concluindo…">
+        <button class="botao principal grande" id="btn-concluir" name="voltar" value="proxima" title="Concluir (C)">{{ ic('check') }}<span class="rotulo-longo">Concluir e ir para a próxima</span><span class="rotulo-curto">Concluir e avançar</span></button>
+      </form>
+      {% if proxima %}
+      <a class="botao" href="{{ url_for('aula', item_id=proxima) }}" rel="next" id="btn-proxima" title="Próxima sem concluir (N)"><span class="rotulo">Próxima</span>{{ ic('seta-dir') }}</a>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="aula-extras">
+      <button type="button" class="botao pequeno fantasma{{ ' ligado' if it.duvida }}" id="btn-duvida" aria-pressed="{{ 'true' if it.duvida else 'false' }}" title="Marcar para rever (D)">{{ ic('duvida', 16) }}<span>{{ 'Com dúvida' if it.duvida else 'Tenho dúvida' }}</span></button>
+      {% if tem_quiz %}
+      <a class="botao pequeno fantasma" href="{{ url_for('simulado', modo='aula', n=it.numero) }}">{{ ic('simulado', 16) }}Simulado da aula {{ it.numero }}</a>
+      {% endif %}
+      {% if it.concluido_em %}
+      <form method="post" action="{{ url_for('concluir', item_id=it.id) }}"><button class="botao pequeno fantasma">{{ ic('atualizar', 16) }}Desfazer conclusão</button></form>
+      {% elif it.pulado %}
+      <form method="post" action="{{ url_for('pular', item_id=it.id) }}"><button class="botao pequeno fantasma">{{ ic('atualizar', 16) }}Voltar ao cronograma</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('pular', item_id=it.id) }}"
+            data-confirma="Pular este vídeo? Ele sai do cronograma e não conta no progresso. Dá para desfazer depois, na página do vídeo."
+            data-confirma-botao="Pular vídeo">
+        <button class="botao pequeno fantasma">{{ ic('pular', 16) }}Pular (não é aula)</button>
+      </form>
+      {% endif %}
+      <a class="botao pequeno fantasma" href="https://www.youtube.com/watch?v={{ it.video_id }}" target="_blank" rel="noopener">{{ ic('externo', 16) }}Abrir no YouTube</a>
+      <button type="button" class="botao pequeno fantasma so-mouse" data-abre="atalhos">{{ ic('teclado', 16) }}Atalhos</button>
+    </div>
+
+    <details class="cartao codigo" id="bloco-codigo"{{ ' open' if it.tipo == 'exercicio' or it.codigo }}>
+      <summary>{{ ic('codigo') }}Meu código <span class="salvo" id="salvo-codigo" role="status"></span></summary>
+      <p class="fraco">Guarde aqui a sua solução. Ela é salva sozinha e aparece no Caderno.</p>
+      <textarea id="codigo" class="editor" name="codigo" form="form-notas" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Meu código" placeholder="# Escreva aqui o seu código">{{ it.codigo }}</textarea>
+      <div class="codigo-acoes">
+        <button type="button" class="botao pequeno" id="btn-executar">{{ ic('play', 16) }}Executar</button>
+        <button type="button" class="botao pequeno fantasma" id="btn-limpar" hidden>Limpar saída</button>
+        <span class="fraco">Roda aqui mesmo, no navegador. Na primeira vez o Python demora alguns segundos para carregar.</span>
+      </div>
+      <pre class="console" id="console" hidden tabindex="0" aria-label="Saída do programa"></pre>
+    </details>
+  </div>
+
+  <aside class="aula-lado cartao">
+    <div class="separadores" role="tablist" aria-label="Painel da aula">
+      <button type="button" role="tab" id="sep-notas" aria-controls="painel-notas" aria-selected="true">{{ ic('lapis', 16) }}Anotações</button>
+      <button type="button" role="tab" id="sep-fila" aria-controls="painel-fila" aria-selected="false">{{ ic('lista', 16) }}Fila de hoje{% if n_pendentes %}<span class="conta">{{ n_pendentes }}</span>{% endif %}</button>
+    </div>
+
+    <section id="painel-notas" role="tabpanel" aria-labelledby="sep-notas">
+      <form method="post" action="{{ url_for('salvar_notas', item_id=it.id) }}" id="form-notas">
+        <textarea id="notas" name="notas" rows="11" aria-label="Anotações" placeholder="Resuma com suas palavras o que entendeu da aula.">{{ it.notas }}</textarea>
+        <div class="notas-acoes">
+          <button type="button" class="botao pequeno" id="btn-momento" title="Marcar o minuto atual do vídeo (Alt+M)">{{ ic('marcador', 16) }}Marcar minuto</button>
+          <span class="salvo" id="salvo-notas" role="status"></span>
+          <noscript><button class="botao pequeno principal">Salvar</button></noscript>
+        </div>
+        <div class="momentos" id="momentos" aria-label="Minutos marcados"></div>
+      </form>
+    </section>
+
+    <section id="painel-fila" role="tabpanel" aria-labelledby="sep-fila" hidden>
+      {% if fila %}
+      <ol class="fila">
+        {% for f in fila %}
+        <li class="{{ 'atual' if f.it.id == it.id }}{{ ' feito' if f.feito }}">
+          <a href="{{ url_for('aula', item_id=f.it.id) }}"{% if f.it.id == it.id %} aria-current="true"{% endif %}>
+            <span class="fila-n">{% if f.feito %}{{ ic('check', 14) }}{% else %}{{ loop.index }}{% endif %}</span>
+            <span class="fila-t">{{ f.it.titulo }}</span>
+            <span class="fraco">{{ f.it.duracao_seg|tempo }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="fraco">Não há fila para hoje. Veja os próximos dias no <a href="{{ url_for('plano') }}">Cronograma</a>.</p>
+      {% endif %}
+    </section>
+  </aside>
 </div>
 
-<h2>Anotações</h2>
-<form method="post" action="{{ url_for('salvar_notas', item_id=it.id) }}">
-  <textarea name="notas" rows="8" placeholder="Resuma com suas palavras o que entendeu da aula.">{{ it.notas }}</textarea>
-  <button>Salvar anotações</button>
-</form>
-
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-let player, relogio = null, acumulado = 0;
-function enviar() {
-  if (acumulado < 1) return;
-  const seg = acumulado; acumulado = 0;
-  fetch("{{ url_for('api_assistido') }}", {method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({item_id: {{ it.id }}, seg: seg}), keepalive: true});
-}
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player("player", {
-    videoId: "{{ it.video_id }}", playerVars: {rel: 0, playsinline: 1},  // no iPhone, toca dentro da página
-    events: {onStateChange: function (e) {
-      if (e.data === YT.PlayerState.PLAYING) {
-        if (!relogio) relogio = setInterval(function () {
-          acumulado += 1; if (acumulado >= 15) enviar(); }, 1000);
-      } else {
-        clearInterval(relogio); relogio = null; enviar();
-        if (e.data === YT.PlayerState.ENDED) {
-          const b = document.getElementById("btn-concluir");
-          if (b) { b.classList.add("pisca"); b.focus(); }
-        }
-      }
-    }}
-  });
-}
-window.addEventListener("pagehide", enviar);
-</script>
+<dialog id="atalhos" class="dialogo" aria-labelledby="atalhos-titulo">
+  <h3 id="atalhos-titulo">Atalhos de teclado</h3>
+  <dl class="atalhos">
+    <dt><kbd>Espaço</kbd> ou <kbd>K</kbd></dt><dd>Tocar ou pausar</dd>
+    <dt><kbd>J</kbd> e <kbd>L</kbd></dt><dd>Voltar ou avançar 10 segundos</dd>
+    <dt><kbd>C</kbd></dt><dd>Concluir e ir para a próxima</dd>
+    <dt><kbd>N</kbd> e <kbd>P</kbd></dt><dd>Próxima e anterior</dd>
+    <dt><kbd>A</kbd></dt><dd>Escrever nas anotações</dd>
+    <dt><kbd>Alt</kbd> + <kbd>M</kbd></dt><dd>Marcar o minuto atual na anotação</dd>
+    <dt><kbd>D</kbd></dt><dd>Marcar ou desmarcar dúvida</dd>
+    <dt><kbd>?</kbd></dt><dd>Abrir esta lista</dd>
+  </dl>
+  <p class="fraco">Os atalhos de uma letra só valem quando você não está digitando.</p>
+  <div class="dialogo-acoes"><button type="button" class="botao principal" data-fecha>Fechar</button></div>
+</dialog>
 {% endblock %}
+{% block scripts %}<script src="{{ est('aula.js') }}" defer></script>{% endblock %}

@@ -1,38 +1,132 @@
 {% from "_boneco.html" import boneco %}
+{% from "_macros.html" import ic, sprite, etq, barra, anel, linha %}
+{% set abas = [('inicio', 'Hoje', 'casa'), ('trilha', 'Trilha', 'bandeira'), ('plano', 'Cronograma', 'calendario'),
+               ('simulado', 'Simulados', 'simulado'), ('caderno', 'Caderno', 'caderno'),
+               ('historico', 'Histórico', 'historico'), ('cursos', 'Cursos', 'cursos')] %}
+{% set atual = 'simulado' if request.endpoint in ('corrigir', 'resultado') else request.endpoint %}
+{% set com_menu = dentro and request.endpoint != 'login' %}
 <!doctype html>
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f3ead9">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titulo %}Estudos{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+<meta name="theme-color" content="#f3ead9">
+<link rel="icon" type="image/svg+xml" href="{{ est('icones/icone.svg') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ est('icones/icone-32.png') }}">
+<link rel="apple-touch-icon" href="{{ est('icones/icone-180.png') }}">
+<link rel="manifest" href="{{ url_for('manifesto') }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estudos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+{# Aplica o tema escolhido antes de desenhar a página, para a tela não piscar. #}
+<script>(function(){try{var t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-tema",t);}catch(e){}document.documentElement.className="js";})();</script>
+<link rel="preload" href="{{ est('fontes/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ est('fontes/fraunces.woff2') }}" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Figtree; src: url("{{ est('fontes/figtree.woff2') }}") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Fraunces; src: url("{{ est('fontes/fraunces.woff2') }}") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("{{ est('fontes/jetbrainsmono.woff2') }}") format("woff2"); font-weight: 400 700; font-display: swap; }
+</style>
+<link rel="stylesheet" href="{{ est('estilo.css') }}">
 </head>
-<body>
-<header>
-  <a class="marca" href="{{ url_for('inicio') }}">{{ boneco('oi', 44) }}<span>Estudos</span></a>
-  {% set abas = [('inicio', 'Hoje'), ('plano', 'Cronograma'), ('simulado', 'Simulados'),
-                 ('historico', 'Histórico'), ('cursos', 'Cursos'), ('config', 'Configuração')] %}
-  {% set atual = 'simulado' if request.endpoint == 'corrigir' else request.endpoint %}
-  {% if request.endpoint != 'login' %}
-  <nav>
-    {% for rota, nome in abas %}
-    <a class="aba {{ 'ativa' if atual == rota }}" href="{{ url_for(rota) }}">{{ nome }}</a>
-    {% endfor %}
-    {% if logado %}
-    <form method="post" action="{{ url_for('sair') }}" class="sair"><button class="aba">Sair</button></form>
+<body class="pag-{{ request.endpoint or 'erro' }}{{ ' com-menu' if com_menu }}">
+{{ sprite() }}
+<a class="pular-link" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="{{ url_for('inicio') }}" aria-label="Estudos: ir para Hoje">{{ boneco('oi', 42) }}<span>Estudos</span></a>
+    {% if com_menu %}
+    <nav class="abas" aria-label="Seções">
+      {% for rota, nome, icone in abas %}
+      <a class="aba{{ ' ativa' if atual == rota }}" href="{{ url_for(rota) }}"{% if atual == rota %} aria-current="page"{% endif %}>{{ nome }}
+        {%- if rota == 'simulado' and revisoes_pendentes %}<span class="bolinha" title="Revisões para hoje">{{ revisoes_pendentes }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
     {% endif %}
-  </nav>
-  {% endif %}
+    <div class="topo-acoes">
+      {% if com_menu %}
+      <a class="icone-btn so-largo{{ ' ativo' if atual == 'config' }}" href="{{ url_for('config') }}" title="Configuração" aria-label="Configuração">{{ ic('ajustes') }}</a>
+      {% endif %}
+      <button type="button" class="icone-btn" data-tema-alterna title="Tema claro ou escuro" aria-label="Alternar entre tema claro e escuro">{{ ic('lua', 20, 'ic-lua') }}{{ ic('sol', 20, 'ic-sol') }}</button>
+      {% if com_menu %}
+      {% if logado %}
+      <form method="post" action="{{ url_for('sair') }}" class="so-largo"><button class="icone-btn" title="Sair" aria-label="Sair">{{ ic('sair') }}</button></form>
+      {% endif %}
+      <button type="button" class="icone-btn so-estreito" data-abre="menu-mais" aria-label="Abrir o menu">{{ ic('menu') }}</button>
+      {% endif %}
+    </div>
+  </div>
 </header>
-<main>
-  {% for m in get_flashed_messages() %}<p class="aviso">{{ m }}</p>{% endfor %}
+
+<main id="conteudo">
   {% block conteudo %}{% endblock %}
 </main>
-<script>
-// no celular as abas rolam de lado: deixa a aba atual à vista
-const abaAtiva = document.querySelector(".aba.ativa");
-if (abaAtiva) abaAtiva.scrollIntoView({inline: "center", block: "nearest"});
-</script>
+
+{% if com_menu %}
+<nav class="barra-inferior" aria-label="Seções">
+  {% for rota, nome, icone in abas if rota in ('inicio', 'trilha', 'plano', 'simulado') %}
+  <a class="{{ 'ativa' if atual == rota }}" href="{{ url_for(rota) }}"{% if atual == rota %} aria-current="page"{% endif %}>
+    <span class="barra-ic">{{ ic(icone, 22) }}{% if rota == 'simulado' and revisoes_pendentes %}<span class="bolinha">{{ revisoes_pendentes }}</span>{% endif %}</span>
+    <span>{{ nome }}</span>
+  </a>
+  {% endfor %}
+  <button type="button" class="{{ 'ativa' if atual in ('caderno', 'historico', 'cursos', 'config') }}" data-abre="menu-mais">
+    <span class="barra-ic">{{ ic('menu', 22) }}</span><span>Mais</span>
+  </button>
+</nav>
+
+<dialog id="menu-mais" class="folha" aria-label="Menu">
+  <div class="folha-topo"><b>Menu</b><button type="button" class="icone-btn" data-fecha aria-label="Fechar">{{ ic('x') }}</button></div>
+  <div class="folha-links">
+    {% for rota, nome, icone in abas %}
+    <a class="{{ 'ativa' if atual == rota }}" href="{{ url_for(rota) }}">{{ ic(icone, 22) }}<span>{{ nome }}</span>
+      {%- if rota == 'simulado' and revisoes_pendentes %}<span class="bolinha">{{ revisoes_pendentes }}</span>{% endif %}</a>
+    {% endfor %}
+    <a class="{{ 'ativa' if atual == 'config' }}" href="{{ url_for('config') }}">{{ ic('ajustes', 22) }}<span>Configuração</span></a>
+    {% if logado %}
+    <form method="post" action="{{ url_for('sair') }}"><button>{{ ic('sair', 22) }}<span>Sair</span></button></form>
+    {% endif %}
+  </div>
+</dialog>
+{% endif %}
+
+{# Avisos: o servidor escreve aqui; o app.js faz deslizar e sumir. #}
+<div class="avisos" id="avisos" role="status" aria-live="polite">
+  {% for tipo, m in get_flashed_messages(with_categories=true) %}
+  {% set classe = 'erro' if tipo == 'erro' else 'ok' if tipo in ('ok', 'festa', 'festa-dia', 'festa-total') else 'conquista' if tipo in ('conquista', 'nivel') else 'info' %}
+  <div class="aviso aviso-{{ classe }}" data-tipo="{{ tipo }}">
+    {{ ic({'erro': 'alerta', 'ok': 'check-circulo', 'conquista': 'trofeu'}.get(classe, 'info'), 22) }}
+    <span>{{ m }}</span>
+    <button type="button" class="aviso-fecha" aria-label="Fechar aviso">{{ ic('x', 16) }}</button>
+  </div>
+  {% endfor %}
+</div>
+
+{# Confirmação usada pelos formulários com data-confirma. #}
+<dialog id="confirma" class="dialogo" aria-labelledby="confirma-titulo">
+  <h3 id="confirma-titulo">Confirmar</h3>
+  <p id="confirma-texto"></p>
+  <div class="dialogo-acoes">
+    <button type="button" class="botao" data-fecha>Cancelar</button>
+    <button type="button" class="botao perigo" id="confirma-sim">Confirmar</button>
+  </div>
+</dialog>
+
+{# Comemoração do dia cumprido: aparece quando o servidor avisa "festa-dia" ou "festa-total". #}
+<dialog id="festa" class="dialogo festa">
+  {{ boneco('festa', 130) }}
+  <h2 id="festa-titulo">Carga de hoje cumprida!</h2>
+  <p id="festa-texto">Você fez tudo o que estava planejado para hoje.</p>
+  <div class="dialogo-acoes"><button type="button" class="botao principal" data-fecha autofocus>Continuar</button></div>
+</dialog>
+
+{# Desenho usado pela tela de "carregando" que o app.js monta. #}
+<template id="modelo-carregando">{{ boneco('le', 120) }}</template>
+
+<script src="{{ est('app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,18 +1,48 @@
 {% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Simulados · Estudos{% endblock %}
 {% block conteudo %}
-<h1>{{ titulo }}</h1>
-<form method="post" action="{{ url_for('corrigir') }}">
+<form method="post" action="{{ url_for('corrigir') }}" id="prova" class="prova" data-na-hora="{{ 1 if na_hora else 0 }}" data-total="{{ prova|length }}">
   <input type="hidden" name="titulo" value="{{ titulo }}">
   {% if modo == 'aula' %}<input type="hidden" name="aula_n" value="{{ aula_n }}">{% endif %}
-  {% for p in prova %}
-  <div class="cartao questao">
-    <input type="hidden" name="qid" value="{{ p.q.id }}">
-    <p class="enunciado"><b>{{ loop.index }}.</b> <span class="pre">{{ p.q.pergunta }}</span> <span class="fraco">(aula {{ p.q.aula }})</span></p>
-    {% for idx, texto in p.opcoes %}
-    <label><input type="radio" name="r_{{ p.q.id }}" value="{{ idx }}" required> <code>{{ texto }}</code></label>
-    {% endfor %}
+
+  <div class="prova-topo">
+    <a class="botao pequeno fantasma" href="{{ url_for('simulado') }}">{{ ic('seta-esq', 16) }}Sair</a>
+    <h1>{{ titulo }}</h1>
+    <div class="prova-progresso so-js">
+      {{ barra(0, 'fina', 'Progresso do simulado') }}
+      <span class="fraco" id="prova-conta">Questão 1 de {{ prova|length }}</span>
+    </div>
   </div>
+
+  {% for p in prova %}
+  <section class="cartao questao" data-correta="{{ p.q.correta }}" aria-labelledby="enunciado-{{ loop.index }}">
+    <input type="hidden" name="qid" value="{{ p.q.id }}">
+    <p class="questao-topo"><span class="questao-n">{{ loop.index }}</span><span class="fraco">Aula {{ p.q.aula }}</span></p>
+    <p class="enunciado pre" id="enunciado-{{ loop.index }}">{{ p.q.pergunta }}</p>
+    <div class="opcoes" role="radiogroup" aria-labelledby="enunciado-{{ loop.index }}">
+      {% for idx, texto in p.opcoes %}
+      <label class="opcao">
+        <input type="radio" name="r_{{ p.q.id }}" value="{{ idx }}" required>
+        <span class="opcao-letra">{{ 'ABCDEF'[loop.index0] }}</span>
+        <code>{{ texto }}</code>
+        <span class="opcao-marca">{{ ic('check', 18, 'marca-certa') }}{{ ic('x', 18, 'marca-errada') }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% if na_hora %}
+    <div class="explicacao" hidden>
+      <b class="explicacao-titulo"></b>
+      <p>{{ p.q.explicacao }}</p>
+    </div>
+    {% endif %}
+  </section>
   {% endfor %}
-  <button class="principal">Corrigir</button>
+
+  <div class="prova-rodape">
+    <span class="fraco so-js so-mouse">Teclas: <kbd>A</kbd> a <kbd>D</kbd> escolhem, <kbd>Enter</kbd> confirma</span>
+    <button type="button" class="botao principal grande so-js" id="prova-avancar" disabled>Responder</button>
+    <button class="botao principal grande sem-js">{{ ic('check') }}Corrigir</button>
+  </div>
 </form>
 {% endblock %}
+{% block scripts %}<script src="{{ est('prova.js') }}" defer></script>{% endblock %}

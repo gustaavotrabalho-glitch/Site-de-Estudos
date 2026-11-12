@@ -1,18 +1,61 @@
 {% extends "base.html" %}
+{% block titulo %}Cronograma · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('le', 90) }}<h1>Cronograma</h1></div>
-<p class="fraco">Carga de {{ cfg.horas_dia|round(1) }}h por dia · cada vídeo conta {{ cfg.fator }}x a duração (tempo para pausar e praticar) · recalculado a partir de hoje a cada acesso. <a href="{{ url_for('config') }}">Alterar</a></p>
-{% if not dias %}<div class="cartao"><p>Nada pendente.</p></div>{% endif %}
-{% for d in dias %}
-<div class="cartao">
-  <h3>{{ d.dia|dia }} <small>{{ d.itens|length }} vídeos · {{ d.seg|tempo }}</small></h3>
-  <ol class="lista">
-  {% for it in d.itens %}
-    <li><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
-        <span class="etq {{ it.tipo }}">{{ 'exercício' if it.tipo == 'exercicio' else 'aula' }}</span>
-        <span class="fraco">{{ it.duracao_seg|tempo }}</span></li>
-  {% endfor %}
-  </ol>
+<div class="faixa">
+  {{ boneco('le', 96) }}
+  <div>
+    <h1>Cronograma</h1>
+    <p>Recalculado a cada acesso, a partir de hoje. Dia perdido é replanejado sozinho.</p>
+  </div>
 </div>
+
+<div class="resumo-chips">
+  <span class="chip">{{ ic('relogio', 14) }}{{ cfg.horas_dia|num }} h por dia</span>
+  <span class="chip" title="Tempo reservado por vídeo em relação à duração dele">{{ ic('codigo', 14) }}prática {{ cfg.fator|num }}×{{ ' (automático)' if cfg.fator_auto and cfg.fator != cfg.fator_manual }}</span>
+  {% if dias %}<span class="chip">{{ ic('calendario', 14) }}termina em {{ dias[-1].dia|dia }}</span>{% endif %}
+  {% if meta and dias %}
+  <span class="chip chip-{{ 'erro' if meta.estado == 'atrasado' else 'ok' }}">{{ ic('alvo', 14) }}
+    {%- if meta.estado == 'atrasado' %}{{ meta.dias }} dia{{ 's' if meta.dias != 1 }} depois da meta ({{ meta.data|dia }})
+    {%- elif meta.estado == 'adiantado' %}{{ meta.dias }} dia{{ 's' if meta.dias != 1 }} antes da meta ({{ meta.data|dia }})
+    {%- else %}no dia da meta ({{ meta.data|dia }}){% endif %}</span>
+  {% endif %}
+  <a class="botao pequeno fantasma" href="{{ url_for('config') }}">{{ ic('ajustes', 16) }}Alterar</a>
+</div>
+{% if meta and meta.estado == 'atrasado' and meta.horas %}
+<p class="painel nota-meta">{{ ic('alvo') }}<span>Para terminar até {{ meta.data|dia }} você precisa de <b>{{ meta.horas|num }} h por dia</b>. Dá para ajustar na <a href="{{ url_for('config') }}">Configuração</a>.</span></p>
+{% endif %}
+
+{% if not dias %}
+<div class="cartao vazio">
+  {{ boneco('festa', 110) }}
+  <h2>Nada pendente</h2>
+  <p>Todos os vídeos estão concluídos.</p>
+</div>
+{% else %}
+
+{# faixa com os próximos dias: tocar leva ao dia #}
+<nav class="semana" aria-label="Próximos dias de estudo">
+  {% for d in dias[:14] %}
+  <a class="semana-dia{{ ' e-hoje' if d.dia == hoje }}" href="#dia-{{ d.dia.isoformat() }}" data-abre-dia="dia-{{ d.dia.isoformat() }}">
+    <span class="semana-nome">{{ 'Hoje' if d.dia == hoje else DIAS_NOME[d.dia.weekday()] }}</span>
+    <b>{{ d.dia.strftime('%d') }}</b>
+    <span class="semana-barra"><i style="height:{{ [100 * d.seg / orcamento, 100]|min|round|int if orcamento else 0 }}%"></i></span>
+    <span class="fraco">{{ d.itens|length }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% for d in dias %}
+<details class="{{ 'cartao' if loop.first else 'painel' }} dia" id="dia-{{ d.dia.isoformat() }}"{{ ' open' if loop.first }}>
+  <summary>
+    <span class="dia-data"><b>{{ 'Hoje, ' if d.dia == hoje }}{{ d.dia|dia }}</b><span class="fraco">{{ d.itens|length }} vídeo{{ 's' if d.itens|length != 1 }} · {{ d.seg|tempo }}</span></span>
+    {{ barra([100 * d.seg / orcamento, 100]|min|round|int if orcamento else 0, 'fina', 'Carga do dia') }}
+    {{ ic('seta-baixo', 18, 'seta') }}
+  </summary>
+  <div class="lista-linhas">
+    {% for it in d.itens %}{{ linha(it) }}{% endfor %}
+  </div>
+</details>
 {% endfor %}
+{% endif %}
 {% endblock %}

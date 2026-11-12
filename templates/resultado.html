@@ -1,16 +1,40 @@
 {% extends "base.html" %}
+{% block titulo %}Resultado · Simulados · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('festa' if acertos / total >= 0.7 else 'pensa', 110) }}<div><h1>{{ titulo }}: {{ acertos }}/{{ total }} ({{ (100 * acertos / total)|round|int }}%)</h1><p>{% if acertos / total >= 0.7 %}Bom resultado.{% else %}Vale rever a aula; as erradas foram para o caderno de erros.{% endif %}</p></div></div>
-{% for r in resultado %}
-<div class="cartao questao {{ 'certa' if r.ok else 'errada' }}">
-  <p class="enunciado"><b>{{ loop.index }}.</b> <span class="pre">{{ r.q.pergunta }}</span></p>
-  {% if not r.ok %}<p>Sua resposta: <code>{{ r.q.opcoes[r.escolhida] if r.escolhida is not none else 'em branco' }}</code></p>{% endif %}
-  <p>Resposta certa: <code>{{ r.q.opcoes[r.q.correta] }}</code></p>
-  <p class="fraco">{{ r.q.explicacao }}</p>
-</div>
+{% set bom = pct >= 70 %}
+<section class="cartao resultado-topo" {% if novo and bom %}data-festejar="1"{% endif %}>
+  {{ anel(pct, pct ~ '%', 'gigante' ~ (' ruim' if not bom)) }}
+  <div class="resultado-texto">
+    <p class="sobretitulo">{{ t.escopo }} · {{ t.feita_em|dia }}</p>
+    <h1>{{ t.acertos }} de {{ t.total }} {{ 'certas' if t.total != 1 else 'certa' }}</h1>
+    <p>{% if pct == 100 %}Gabaritou. Excelente!{% elif bom %}Bom resultado.{% else %}Vale rever a aula. As erradas foram para o caderno de erros.{% endif %}</p>
+    <div class="botoes">
+      {% if erradas %}<a class="botao principal" href="{{ url_for('simulado', modo='refazer', t=t.id) }}">{{ ic('atualizar') }}Refazer só as erradas ({{ erradas }})</a>{% endif %}
+      <a class="botao" href="{{ url_for('simulado') }}">{{ ic('simulado') }}Outros simulados</a>
+      <a class="botao" href="{{ url_for('inicio') }}">{{ ic('casa') }}Voltar para Hoje</a>
+    </div>
+  </div>
+  {{ boneco('festa' if bom else 'pensa', 120, 'resultado-boneco') }}
+</section>
+
+<h2>Questão por questão</h2>
+{% for r in itens %}
+<article class="painel correcao {{ 'certa' if r.ok else 'errada' }}">
+  <span class="correcao-marca" title="{{ 'Certa' if r.ok else 'Errada' }}">{{ ic('check' if r.ok else 'x', 18) }}</span>
+  <div class="correcao-corpo">
+    <p class="enunciado"><b>{{ loop.index }}.</b> <span class="pre">{{ r.q.pergunta }}</span> <span class="fraco">(aula {{ r.q.aula }})</span></p>
+    {% if not r.ok %}
+    <p class="resposta sua"><span>{{ ic('x', 14) }}Sua resposta</span><code>{{ r.q.opcoes[r.escolhida] if r.escolhida is not none else 'em branco' }}</code></p>
+    {% endif %}
+    <p class="resposta certa"><span>{{ ic('check', 14) }}Resposta certa</span><code>{{ r.q.opcoes[r.q.correta] }}</code></p>
+    <p class="fraco">{{ r.q.explicacao }}</p>
+    {% if not r.ok and r.item_aula %}
+    <a class="botao pequeno fantasma" href="{{ url_for('aula', item_id=r.item_aula) }}">{{ ic('play', 14) }}Rever a aula {{ r.q.aula }}</a>
+    {% endif %}
+  </div>
+</article>
 {% endfor %}
-<p>
-  <a class="botao" href="{{ url_for('simulado') }}">Outros simulados</a>
-  <a class="botao" href="{{ url_for('inicio') }}">Voltar para hoje</a>
-</p>
+{% if not itens %}
+<div class="painel vazio"><p>As questões desta tentativa não estão mais no banco de questões.</p></div>
+{% endif %}
 {% endblock %}

@@ -1,54 +1,58 @@
-{# Mascote original do site. Poses: oi, pensa, festa, dorme, le #}
-{% macro boneco(pose='oi', tam=120) %}
-<svg class="boneco boneco-{{ pose }}" width="{{ tam }}" height="{{ tam }}" viewBox="0 0 120 120" role="img" aria-label="Mascote">
-  <ellipse cx="60" cy="110" rx="30" ry="5" fill="#00000018"/>
+{# Mascote original do site. Poses: oi, pensa, festa, dorme, le.
+   As cores vêm do CSS (classes b-*). O contorno de fora (corpo, braços, pés, antena)
+   usa --b-traco, que fica claro no tema escuro; o rosto usa --b-rosto, sempre escuro. #}
+{% macro boneco(pose='oi', tam=120, classe='') %}
+<svg class="boneco boneco-{{ pose }} {{ classe }}" width="{{ tam }}" height="{{ tam }}" viewBox="0 0 120 120" role="img" aria-label="Mascote do site">
+  <ellipse class="b-chao" cx="60" cy="110" rx="30" ry="5"/>
+  <g class="b-tudo">
   <!-- antena -->
-  <path d="M60 26 V14" stroke="#3b2f2a" stroke-width="3" stroke-linecap="round"/>
-  <circle class="antena" cx="60" cy="11" r="5" fill="#f2b94b" stroke="#3b2f2a" stroke-width="2.5"/>
+  <path class="b-linha" d="M60 26 V14" stroke-width="3"/>
+  <circle class="antena b-contorno" cx="60" cy="11" r="5" stroke-width="2.5"/>
   <!-- pés -->
-  <rect x="42" y="96" width="13" height="10" rx="4" fill="#3b2f2a"/>
-  <rect x="65" y="96" width="13" height="10" rx="4" fill="#3b2f2a"/>
+  <rect class="b-tinta" x="42" y="96" width="13" height="10" rx="4"/>
+  <rect class="b-tinta" x="65" y="96" width="13" height="10" rx="4"/>
   <!-- corpo com lateral em relevo -->
-  <rect x="30" y="31" width="64" height="70" rx="20" fill="#9c4a2c"/>
-  <rect x="26" y="26" width="64" height="70" rx="20" fill="#d9774f" stroke="#3b2f2a" stroke-width="3"/>
-  <rect x="36" y="38" width="44" height="30" rx="12" fill="#fff4e4" stroke="#3b2f2a" stroke-width="2.5"/>
+  <rect class="b-lado" x="30" y="31" width="64" height="70" rx="20"/>
+  <rect class="b-corpo b-contorno" x="26" y="26" width="64" height="70" rx="20" stroke-width="3"/>
+  <rect class="b-tela b-contorno-rosto" x="36" y="38" width="44" height="30" rx="12" stroke-width="2.5"/>
   <!-- rosto -->
   {% if pose == 'dorme' %}
-    <path d="M44 53 q5 4 10 0 M62 53 q5 4 10 0" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="92" y="30" font-size="14" font-weight="700" fill="#3b2f2a">z</text>
-    <text x="101" y="19" font-size="10" font-weight="700" fill="#3b2f2a">z</text>
+    <path class="b-linha-rosto" d="M44 53 q5 4 10 0 M62 53 q5 4 10 0" stroke-width="2.5"/>
+    <text class="b-tinta b-z1" x="92" y="30" font-size="14" font-weight="700">z</text>
+    <text class="b-tinta b-z2" x="101" y="19" font-size="10" font-weight="700">z</text>
   {% elif pose == 'festa' %}
-    <path d="M44 54 q5 -6 10 0 M62 54 q5 -6 10 0" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M52 59 q6 6 12 0" fill="#3b2f2a"/>
+    <path class="b-linha-rosto" d="M44 54 q5 -6 10 0 M62 54 q5 -6 10 0" stroke-width="2.5"/>
+    <path class="b-tinta-rosto" d="M52 59 q6 6 12 0"/>
   {% else %}
-    <circle cx="49" cy="52" r="3.5" fill="#3b2f2a"/><circle cx="67" cy="52" r="3.5" fill="#3b2f2a"/>
+    <g class="b-olhos"><circle class="b-tinta-rosto" cx="49" cy="52" r="3.5"/><circle class="b-tinta-rosto" cx="67" cy="52" r="3.5"/></g>
     {% if pose == 'pensa' %}
-      <path d="M54 61 h8" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="b-linha-rosto" d="M54 61 h8" stroke-width="2.5"/>
     {% else %}
-      <path d="M53 59 q5 4 10 0" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="b-linha-rosto" d="M53 59 q5 4 10 0" stroke-width="2.5"/>
     {% endif %}
   {% endif %}
-  <rect x="44" y="76" width="28" height="8" rx="4" fill="#9c4a2c"/>
+  <rect class="b-lado" x="44" y="76" width="28" height="8" rx="4"/>
   <!-- braços e acessórios -->
   {% if pose == 'oi' %}
-    <path class="aceno" d="M90 60 q14 -6 12 -24" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M26 64 q-10 6 -8 16" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
+    <path class="aceno b-linha" d="M90 60 q14 -6 12 -24" stroke-width="5"/>
+    <path class="b-linha" d="M26 64 q-10 6 -8 16" stroke-width="5"/>
   {% elif pose == 'pensa' %}
-    <path d="M90 70 q10 -2 6 -14 q-4 -6 -14 2" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M26 64 q-10 6 -8 16" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <text x="96" y="30" font-size="22" font-weight="700" fill="#2f6f73">?</text>
+    <path class="b-linha" d="M90 70 q10 -2 6 -14 q-4 -6 -14 2" stroke-width="5"/>
+    <path class="b-linha" d="M26 64 q-10 6 -8 16" stroke-width="5"/>
+    <text class="b-pergunta" x="96" y="30" font-size="22" font-weight="700">?</text>
   {% elif pose == 'festa' %}
-    <path d="M90 58 q14 -8 10 -26" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M26 58 q-14 -8 -10 -26" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <rect x="8" y="14" width="6" height="6" fill="#2f6f73" transform="rotate(20 11 17)"/>
-    <rect x="104" y="12" width="6" height="6" fill="#f2b94b" transform="rotate(-15 107 15)"/>
-    <circle cx="24" cy="10" r="3" fill="#f2b94b"/><circle cx="96" cy="42" r="3" fill="#2f6f73"/>
+    <path class="b-linha" d="M90 58 q14 -8 10 -26" stroke-width="5"/>
+    <path class="b-linha" d="M26 58 q-14 -8 -10 -26" stroke-width="5"/>
+    <rect class="b-verde" x="8" y="14" width="6" height="6" transform="rotate(20 11 17)"/>
+    <rect class="b-amarelo" x="104" y="12" width="6" height="6" transform="rotate(-15 107 15)"/>
+    <circle class="b-amarelo" cx="24" cy="10" r="3"/><circle class="b-verde" cx="96" cy="42" r="3"/>
   {% elif pose == 'le' %}
-    <path d="M26 70 q-8 8 6 16 M90 70 q8 8 -6 16" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M36 80 l22 6 l22 -6 v16 l-22 6 l-22 -6 z" fill="#fff4e4" stroke="#3b2f2a" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M58 86 v16" stroke="#3b2f2a" stroke-width="2.5"/>
+    <path class="b-linha" d="M26 70 q-8 8 6 16 M90 70 q8 8 -6 16" stroke-width="5"/>
+    <path class="b-tela b-contorno-rosto" d="M36 80 l22 6 l22 -6 v16 l-22 6 l-22 -6 z" stroke-width="2.5" stroke-linejoin="round"/>
+    <path class="b-linha-rosto" d="M58 86 v16" stroke-width="2.5"/>
   {% else %}
-    <path d="M26 64 q-10 6 -8 16 M90 64 q10 6 8 16" fill="none" stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"/>
+    <path class="b-linha" d="M26 64 q-10 6 -8 16 M90 64 q10 6 8 16" stroke-width="5"/>
   {% endif %}
+  </g>
 </svg>
 {% endmacro %}

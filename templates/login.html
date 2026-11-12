@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block titulo %}Entrar · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('oi', 110) }}<div><h1>Entrar</h1><p>Digite a senha para abrir seus estudos.</p></div></div>
-<form method="post" class="cartao formulario">
-  <label>Senha
-    <input name="senha" type="password" autocomplete="current-password" required autofocus>
-  </label>
-  <button class="principal">Entrar</button>
-</form>
+<div class="entrar">
+  <form method="post" class="cartao entrar-cartao" data-carregando="Entrando…">
+    {{ boneco('oi', 120) }}
+    <h1>Entrar</h1>
+    <p class="fraco">Digite a senha para abrir seus estudos.</p>
+    <label for="senha" class="sr">Senha</label>
+    <div class="campo-senha">
+      <input name="senha" id="senha" type="password" autocomplete="current-password" placeholder="Senha" required autofocus>
+      <button type="button" class="icone-btn" data-mostra-senha="senha" aria-label="Mostrar a senha" aria-pressed="false">{{ ic('olho', 20, 'ic-olho') }}{{ ic('olho-fechado', 20, 'ic-olho-fechado') }}</button>
+    </div>
+    <button class="botao principal grande bloco">Entrar</button>
+  </form>
+</div>
 {% endblock %}

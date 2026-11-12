@@ -1,64 +1,94 @@
 {% extends "base.html" %}
+{% block titulo %}Cursos · Estudos{% endblock %}
 {% block conteudo %}
-<h1>Cursos</h1>
-
-<div class="cartao">
-  <h3>Importar playlist do YouTube</h3>
-  <form method="post" action="{{ url_for('cursos_importar') }}" class="em-linha">
-    <input name="url" placeholder="https://www.youtube.com/playlist?list=..." required>
-    <button class="principal">Importar</button>
-  </form>
-  {% if not cursos %}
-  <form method="post" action="{{ url_for('cursos_importar_python') }}">
-    <button>Importar Curso de Python 3 (Mundos 1, 2 e 3)</button>
-  </form>
-  {% endif %}
+<div class="faixa">
+  {{ boneco('oi', 96) }}
+  <div>
+    <h1>Cursos</h1>
+    <p>Os vídeos de cada curso, na ordem em que entram no cronograma.</p>
+  </div>
 </div>
 
-<details class="cartao">
-  <summary>Adicionar um vídeo manualmente</summary>
+{% if cursos %}
+<label class="busca">
+  {{ ic('busca') }}
+  <input type="search" id="busca-cursos" placeholder="Procurar uma aula pelo título" aria-label="Procurar uma aula pelo título" autocomplete="off" data-filtra=".curso .linha" data-abre-pai="details.curso" data-vazio="#busca-vazia">
+</label>
+<p class="painel vazio" id="busca-vazia" hidden>Nenhuma aula com esse texto.</p>
+
+{% for c in cursos %}
+{% set p = (100 * c.feitos / c.total)|round|int if c.total else 0 %}
+<details class="cartao curso">
+  <summary>
+    <span class="curso-topo">
+      <b>{{ c.nome }}</b>
+      <span class="fraco">{{ c.feitos }} de {{ c.total }} concluídos · {{ c.dur_feita|tempo }} de {{ c.dur|tempo }}</span>
+    </span>
+    <span class="curso-pct">{{ p }}%</span>
+    {{ barra(p) }}
+    {{ ic('seta-baixo', 18, 'seta') }}
+  </summary>
+  <div class="lista-linhas compacta">
+    {% for it in itens[c.id] %}{{ linha(it, mini=false, nome_vt=false, numero=loop.index, mostra_data=true) }}{% endfor %}
+  </div>
+  <div class="curso-acoes">
+    {% if c.playlist_url %}
+    <form method="post" action="{{ url_for('cursos_atualizar', cid=c.id) }}" data-carregando="Atualizando…">
+      <button class="botao pequeno">{{ ic('atualizar', 16) }}Atualizar da playlist</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('cursos_excluir', cid=c.id) }}"
+          data-confirma="Excluir o curso “{{ c.nome }}”? Os vídeos, o progresso e as anotações dele serão apagados. Isso não pode ser desfeito."
+          data-confirma-botao="Excluir curso">
+      <button class="botao pequeno perigo">{{ ic('lixeira', 16) }}Excluir curso</button>
+    </form>
+  </div>
+</details>
+{% endfor %}
+{% else %}
+<div class="cartao vazio">
+  {{ boneco('dorme', 110) }}
+  <h2>Nenhum curso ainda</h2>
+  <form method="post" action="{{ url_for('cursos_importar_python') }}" data-carregando="Buscando os vídeos no YouTube…" data-carregando-tela="1">
+    <button class="botao principal grande">{{ ic('baixar') }}Importar Curso de Python 3 (Mundos 1, 2 e 3)</button>
+  </form>
+</div>
+{% endif %}
+
+<h2>Adicionar conteúdo</h2>
+<section class="cartao">
+  <h3>{{ ic('baixar') }}Importar playlist do YouTube</h3>
+  <form method="post" action="{{ url_for('cursos_importar') }}" class="em-linha" data-carregando="Importando…" data-carregando-tela="1">
+    <input name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=..." aria-label="Link da playlist" required>
+    <button class="botao principal">Importar</button>
+  </form>
+  <p class="fraco">O site lê título e duração de cada vídeo; nada é baixado.</p>
+</section>
+
+<details class="painel recolhe">
+  <summary>{{ ic('mais') }}Adicionar um vídeo manualmente</summary>
   <form method="post" action="{{ url_for('cursos_video') }}" class="em-linha">
-    <input name="url" placeholder="Link do vídeo" required>
-    <input name="titulo" placeholder="Título" required>
-    <input name="minutos" type="number" min="1" placeholder="Minutos" style="max-width:7rem">
-    <select name="curso_id">
+    <input name="url" placeholder="Link do vídeo" aria-label="Link do vídeo" required>
+    <input name="titulo" placeholder="Título" aria-label="Título" required>
+    <input name="minutos" type="number" min="1" placeholder="Minutos" aria-label="Duração em minutos" class="curto">
+    <select name="curso_id" aria-label="Curso">
       <option value="">Vídeos avulsos</option>
       {% for c in cursos %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
     </select>
-    <button>Adicionar</button>
+    <button class="botao">Adicionar</button>
   </form>
 </details>
 
-<details class="cartao">
-  <summary>Backup: exportar ou importar em arquivo</summary>
-  <p class="fraco">O arquivo leva a lista de vídeos, o que já foi concluído, o tempo assistido e as anotações. Serve de backup e para levar tudo de um computador para outro. Simulados e revisões não entram.</p>
+<h2 id="backup">Backup</h2>
+<section class="cartao">
+  <p>O arquivo leva tudo: vídeos, o que já foi concluído, tempo assistido, anotações, códigos, simulados, revisões, conquistas e configuração. Serve de cópia de segurança e para levar seus estudos de um computador para outro.</p>
   <div class="acoes">
-    {% if cursos %}<a class="botao" href="{{ url_for('cursos_exportar') }}">Exportar arquivo</a>{% endif %}
-    <form method="post" action="{{ url_for('cursos_importar_json') }}" enctype="multipart/form-data" class="em-linha arquivo">
-      <input type="file" name="arquivo" accept=".json,application/json" required>
-      <button>Importar arquivo</button>
+    {% if cursos %}<a class="botao" href="{{ url_for('cursos_exportar') }}">{{ ic('baixar') }}Baixar backup</a>{% endif %}
+    <form method="post" action="{{ url_for('cursos_importar_json') }}" enctype="multipart/form-data" class="em-linha arquivo" data-carregando="Lendo o arquivo…">
+      <input type="file" name="arquivo" accept=".json,application/json" aria-label="Arquivo de backup" required>
+      <button class="botao">{{ ic('enviar') }}Restaurar backup</button>
     </form>
   </div>
-</details>
-
-{% for c in cursos %}
-<details class="cartao">
-  <summary><b>{{ c.nome }}</b> <span class="fraco">{{ c.feitos or 0 }}/{{ c.total }} concluídos</span></summary>
-  <div class="acoes">
-    {% if c.playlist_url %}
-    <form method="post" action="{{ url_for('cursos_atualizar', cid=c.id) }}"><button>Atualizar da playlist</button></form>
-    {% endif %}
-    <form method="post" action="{{ url_for('cursos_excluir', cid=c.id) }}">
-      <label class="fraco"><input type="checkbox" required> confirmo excluir o curso e o progresso</label>
-      <button>Excluir</button>
-    </form>
-  </div>
-  <ol class="lista">
-  {% for it in itens[c.id] %}
-    <li class="{{ 'feito' if it.concluido_em else '' }}"><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
-      <span class="fraco">{{ it.duracao_seg|tempo }}{% if it.concluido_em %} · concluído {{ it.concluido_em|dia }}{% endif %}</span></li>
-  {% endfor %}
-  </ol>
-</details>
-{% endfor %}
+  <p class="fraco">Ao restaurar, o que já existe aqui é mantido; o arquivo só preenche o que estiver faltando. A configuração passa a ser a do arquivo.</p>
+</section>
 {% endblock %}

@@ -1,56 +1,172 @@
 {% extends "base.html" %}
+{% block titulo %}Hoje · Estudos{% endblock %}
 {% block conteudo %}
-<div class="faixa">{{ boneco('festa' if not previsao else 'oi', 110) }}<div><h1>Hoje, {{ hoje|dia }}</h1><p>{% if do_dia %}{{ do_dia.itens|length }} vídeos na fila de hoje.{% elif previsao %}Carga de hoje cumprida.{% else %}Curso concluído.{% endif %}</p></div></div>
+{% set pct = (100 * feitos / total)|round|int if total else 0 %}
+{% set n_fila = do_dia.itens|length if do_dia else 0 %}
+{% set n_hoje = n_fila + feitos_hoje|length %}
+{% set pose = 'festa' if not previsao else 'oi' if do_dia else 'festa' if hoje_e_dia_de_estudo else 'dorme' %}
 
-<div class="grade4">
-  <div class="cartao num"><b>{{ (100 * feitos / total)|round|int if total else 0 }}%</b><span>{{ feitos }} de {{ total }} vídeos</span></div>
-  <div class="cartao num"><b>{{ sequencia }}</b><span>dias seguidos</span></div>
-  <div class="cartao num"><b>{{ assistido_hoje|tempo }}</b><span>assistido hoje</span></div>
-  <div class="cartao num"><b>{% if previsao %}{{ previsao.strftime('%d/%m') }}{% else %}Concluído{% endif %}</b><span>{% if previsao %}previsão de término ({{ dias_restantes }} dias de estudo){% else %}todo o conteúdo{% endif %}</span></div>
-</div>
-
-{% if revisoes %}
-<h2>Revisões de hoje</h2>
-<div class="cartao">
-  {% for r in revisoes %}
-  <a class="botao" href="{{ url_for('simulado', modo='aula', n=r.aula) }}">Revisar aula {{ r.aula }}</a>
-  {% endfor %}
-</div>
-{% endif %}
-
-<h2>Para hoje {% if do_dia %}<small>{{ do_dia.seg|tempo }} previstos, carga de {{ cfg.horas_dia|round(1) }}h</small>{% endif %}</h2>
-<div class="cartao">
-{% if do_dia %}
-  <ol class="lista">
-  {% for it in do_dia.itens %}
-    <li><a href="{{ url_for('aula', item_id=it.id) }}">{{ it.titulo }}</a>
-        <span class="etq {{ it.tipo }}">{{ 'exercício' if it.tipo == 'exercicio' else 'aula' }}</span>
-        <span class="fraco">{{ it.duracao_seg|tempo }}</span></li>
-  {% endfor %}
-  </ol>
-{% elif previsao %}
-  <p>Nada pendente para hoje: a carga do dia já foi cumprida ou hoje não é dia de estudo.</p>
-{% else %}
-  <p>Você concluiu todos os vídeos.</p>
-{% endif %}
-{% if feitos_hoje %}
-  <p class="fraco">Concluídos hoje: {{ feitos_hoje|length }}</p>
-{% endif %}
-</div>
-
-<h2>Progresso por curso</h2>
-<div class="cartao">
-{% for c in cursos %}
-  {% set p = (100 * (c.feitos or 0) / c.total)|round|int if c.total else 0 %}
-  <div class="linha-barra">
-    <span>{{ c.nome }}</span>
-    <div class="barra"><i style="width:{{ p }}%"></i></div>
-    <span class="fraco">{{ c.feitos or 0 }}/{{ c.total }} · {{ c.dur_feita|tempo }} de {{ c.dur|tempo }}</span>
+<div class="faixa">
+  {{ boneco(pose, 96) }}
+  <div>
+    <h1>Hoje, {{ hoje|dia }}</h1>
+    <p>{% if do_dia %}{{ n_fila }} vídeo{{ 's' if n_fila != 1 }} na fila · {{ falta_hoje|tempo }} previstas
+       {%- elif not previsao %}Você concluiu todos os vídeos.
+       {%- elif hoje_e_dia_de_estudo %}Carga de hoje cumprida.
+       {%- else %}Hoje é dia de descanso.{% endif %}</p>
   </div>
-{% endfor %}
 </div>
 
-{% if erros %}
-<p><a class="botao" href="{{ url_for('simulado', modo='erros') }}">Refazer {{ erros }} questões do caderno de erros</a></p>
+{# ---------- destaque: o próximo vídeo ---------- #}
+{% if proximo %}
+{% set parou = proximo.posicao_seg or 0 %}
+<section class="cartao destaque">
+  <a class="destaque-capa" href="{{ url_for('aula', item_id=proximo.id) }}" style="view-transition-name:v{{ proximo.id }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ capa(proximo.video_id, 'sd') }}" alt="" width="640" height="360">
+    <span class="destaque-play">{{ ic('play', 30) }}</span>
+    {% if parou and proximo.duracao_seg %}<span class="capa-barra"><i style="width:{{ [100 * parou / proximo.duracao_seg, 100]|min|round|int }}%"></i></span>{% endif %}
+  </a>
+  <div class="destaque-corpo">
+    <p class="sobretitulo">{% if parou %}Continue de onde parou{% elif do_dia %}Próximo da fila{% else %}Quer adiantar?{% endif %}</p>
+    <h2>{{ proximo.titulo }}</h2>
+    <p class="linha-meta">{{ etq(proximo.tipo) }}<span>{{ proximo.duracao_seg|tempo }}</span>{% if parou %}<span>parou em {{ parou|relogio }}</span>{% endif %}<span>{{ proximo.curso }}</span></p>
+    <div class="destaque-acoes">
+      <a class="botao principal grande" href="{{ url_for('aula', item_id=proximo.id) }}">{{ ic('play') }}{% if parou %}Continuar{% elif do_dia %}Começar{% else %}Adiantar esta aula{% endif %}</a>
+      {% if do_dia %}<span class="fraco">{{ feitos_hoje|length + 1 }} de {{ n_hoje }} hoje</span>{% endif %}
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="cartao vazio">
+  <h2>Curso concluído</h2>
+  <p>Não há mais vídeos pendentes. Que tal revisar pelos simulados ou adicionar outro curso?</p>
+  <p><a class="botao principal" href="{{ url_for('simulado') }}">{{ ic('simulado') }}Fazer um simulado</a>
+     <a class="botao" href="{{ url_for('cursos') }}">{{ ic('mais') }}Adicionar curso</a></p>
+</section>
 {% endif %}
+
+{# ---------- progresso do dia ---------- #}
+{% if n_hoje %}
+{% set total_dia = gasto_hoje + falta_hoje %}
+<section class="cartao dia-hoje">
+  <div class="dia-topo">
+    <h3>Dia de hoje</h3>
+    <span class="fraco"><b data-conta="{{ feitos_hoje|length }}">{{ feitos_hoje|length }}</b> de {{ n_hoje }} vídeos</span>
+  </div>
+  {{ barra((100 * gasto_hoje / total_dia)|round|int if total_dia else 100, 'alta', 'Progresso do dia') }}
+  <p class="fraco dia-resumo"><span>Feito: <b>{{ gasto_hoje|tempo }}</b></span><span>Falta: <b>{{ falta_hoje|tempo }}</b></span><span>Carga: <b>{{ cfg.horas_dia|num }} h</b></span><span>Assistido: <b>{{ assistido_hoje|tempo }}</b></span></p>
+</section>
+{% endif %}
+
+{# ---------- números ---------- #}
+<div class="grade-num">
+  <div class="cartao num num-anel">
+    {{ anel(pct) }}
+    <div><b>{{ feitos }} <small>de {{ total }}</small></b><span>vídeos concluídos</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-amarelo">{{ ic('chama', 24) }}</span>
+    <div><b data-conta="{{ sequencia }}">{{ sequencia }}</b><span>dia{{ 's' if sequencia != 1 }} seguido{{ 's' if sequencia != 1 }}</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-verde">{{ ic('relogio', 24) }}</span>
+    <div><b>{{ assistido_hoje|tempo }}</b><span>assistido hoje</span></div>
+  </div>
+  <div class="cartao num">
+    <span class="num-ic ic-cor">{{ ic('calendario', 24) }}</span>
+    <div>
+      <b>{% if previsao %}{{ previsao.strftime('%d/%m') }}{% else %}Pronto{% endif %}</b>
+      <span>{% if previsao %}previsão de término · {{ dias_restantes }} dia{{ 's' if dias_restantes != 1 }} de estudo{% else %}todo o conteúdo{% endif %}</span>
+      {% if meta and previsao %}
+      <span class="chip chip-{{ 'erro' if meta.estado == 'atrasado' else 'ok' }}">
+        {%- if meta.estado == 'atrasado' %}{{ meta.dias }} dia{{ 's' if meta.dias != 1 }} depois da meta
+        {%- elif meta.estado == 'adiantado' %}{{ meta.dias }} dia{{ 's' if meta.dias != 1 }} antes da meta
+        {%- else %}no dia da meta{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="duas">
+  <div class="col-principal">
+    <h2>Fila de hoje {% if do_dia %}<small>{{ falta_hoje|tempo }} previstas</small>{% endif %}</h2>
+    {% if do_dia %}
+    <div class="painel lista-linhas">
+      {% for it in do_dia.itens %}{{ linha(it, nome_vt=(it.id != proximo.id)) }}{% endfor %}
+    </div>
+    {% elif previsao %}
+    <div class="painel vazio">
+      <p>{% if hoje_e_dia_de_estudo %}Nada pendente para hoje: a carga do dia já foi cumprida.{% else %}Hoje não é dia de estudo no seu cronograma.{% endif %}</p>
+      <p><a class="botao" href="{{ url_for('plano') }}">{{ ic('calendario') }}Ver os próximos dias</a></p>
+    </div>
+    {% else %}
+    <div class="painel vazio"><p>Você concluiu todos os vídeos.</p></div>
+    {% endif %}
+
+    {% if feitos_hoje %}
+    <details class="painel recolhe">
+      <summary>{{ ic('check-circulo') }}Concluídos hoje <span class="conta">{{ feitos_hoje|length }}</span></summary>
+      <div class="lista-linhas">
+        {% for it in feitos_hoje %}{{ linha(it) }}{% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+
+  <aside class="col-lado">
+    <h2>Trilha de recompensas</h2>
+    <a class="painel atalho trilha-mini" href="{{ url_for('trilha') }}">
+      <span class="nivel-selo pequeno"><small>nível</small><b>{{ trilha.nivel }}</b></span>
+      <span>
+        <b>{{ trilha.falta }} ponto{{ 's' if trilha.falta != 1 }} para o próximo nível</b>
+        {{ barra(trilha.pct, 'fina', 'Progresso no nível') }}
+        <span class="fraco">
+          {%- if trilha.regras.partidas %}{{ trilha.saldo.partida }}× {{ trilha.regras.premio1 }}{% endif %}
+          {%- if trilha.regras.partidas and trilha.regras.saida_cada %} · {% endif %}
+          {%- if trilha.regras.saida_cada %}{{ trilha.saldo.saida }}× {{ trilha.regras.premio2 }}{% endif %}</span>
+      </span>
+      {{ ic('seta-dir', 18) }}
+    </a>
+
+    {% if revisoes %}
+    <h2>Revisões de hoje</h2>
+    <div class="painel revisoes">
+      {% for r in revisoes %}
+      <a class="revisao" href="{{ url_for('simulado', modo='aula', n=r.aula) }}">
+        <span class="num-ic ic-amarelo">{{ ic('atualizar', 18) }}</span>
+        <span><b>Revisar a aula {{ r.aula }}</b><span class="fraco">{% if r.devida_em < hoje.isoformat() %}atrasada desde {{ r.devida_em|dia }}{% else %}prevista para hoje{% endif %}</span></span>
+        {{ ic('seta-dir', 18) }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2>Progresso por curso</h2>
+    <div class="painel cursos-prog">
+      {% for c in cursos %}
+      {% set p = (100 * c.feitos / c.total)|round|int if c.total else 0 %}
+      <div class="curso-prog">
+        <div class="curso-prog-topo"><b>{{ c.nome }}</b><span class="fraco">{{ p }}%</span></div>
+        {{ barra(p) }}
+        <span class="fraco">{{ c.feitos }} de {{ c.total }} · {{ c.dur_feita|tempo }} de {{ c.dur|tempo }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if duvidas %}
+    <h2>Com dúvida <small>para rever</small></h2>
+    <div class="painel lista-linhas compacta">
+      {% for it in duvidas %}{{ linha(it, mini=false, nome_vt=false) }}{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if erros %}
+    <a class="painel atalho" href="{{ url_for('simulado', modo='erros') }}">
+      <span class="num-ic ic-erro">{{ ic('x-circulo', 20) }}</span>
+      <span><b>Caderno de erros</b><span class="fraco">{{ erros }} quest{{ 'ões' if erros != 1 else 'ão' }} para refazer</span></span>
+      {{ ic('seta-dir', 18) }}
+    </a>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}
